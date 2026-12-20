@@ -1,0 +1,318 @@
+/*
+ * PolyClinic overrides on top of the DreamPOS stylesheet.
+ * Keep project-specific styling here; do not edit style.css.
+ */
+
+/* The template maps .text-muted to its orange accent; muted text should be grey. */
+.text-muted {
+    color: var(--gray-500) !important;
+}
+
+/* Sign-in side panel: the template image is teal, use the blue brand gradient */
+.auth-wrap {
+    background-image: linear-gradient(150deg, #2f80ed 0%, #1a4fa0 60%, #0b1f3a 100%) !important;
+}
+
+/* Text logo (replaces the template's DreamPOS logo images) */
+.pc-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    font-size: 1.125rem;
+    color: var(--gray-900);
+    text-decoration: none;
+    white-space: nowrap;
+}
+.pc-logo:hover {
+    color: var(--gray-900);
+}
+.pc-logo-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--primary-gradient);
+    color: #fff;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+.pc-logo-text span {
+    color: var(--primary);
+}
+.sidebar .pc-logo,
+.sidebar .pc-logo:hover {
+    color: #fff;
+}
+.sidebar .pc-logo-text span {
+    color: #8fb8f0;
+}
+
+/* Collapsed sidebar: show only the logo mark */
+body.mini-sidebar:not(.expand-menu) .sidebar .pc-logo-text {
+    display: none;
+}
+
+/* Sidebar items for modules that are not built yet */
+.sidebar .sidebar-menu ul li a.pc-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+.sidebar .sidebar-menu ul li a.pc-disabled > span:not(.menu-icon):not(.pc-soon) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.pc-soon {
+    flex-shrink: 0;
+    margin-left: auto;
+    font-size: 10px;
+    line-height: 1;
+    padding: 3px 6px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #cbd5e1;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+body.mini-sidebar:not(.expand-menu) .sidebar .pc-soon {
+    display: none;
+}
+
+/* React-controlled dropdowns (Bootstrap JS is not loaded) */
+.pc-dropdown {
+    position: relative;
+}
+.pc-dropdown > .dropdown-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    left: auto;
+    margin: 0;
+}
+
+/* Full-page loader */
+.pc-page-loader {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+}
+.pc-page-loader.full {
+    min-height: 100vh;
+}
+
+/* Stat cards */
+.pc-stat .avatar {
+    flex-shrink: 0;
+}
+.pc-stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    line-height: 1.2;
+}
+
+/* Modal opened from React (no Bootstrap JS) */
+.pc-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    z-index: 1050;
+}
+.pc-modal.modal {
+    display: block;
+    z-index: 1055;
+}
+
+.pc-json {
+    background: var(--light);
+    border-radius: 6px;
+    padding: 0.75rem;
+    font-size: 12px;
+    max-height: 320px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.spin {
+    display: inline-block;
+    animation: pc-spin 0.8s linear infinite;
+}
+@keyframes pc-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.pc-nowrap,
+.table td.pc-nowrap,
+.table th.pc-nowrap {
+    white-space: nowrap;
+}
+
+.min-w-0 {
+    min-width: 0;
+}
+
+/* Patient search results under the picker input */
+.pc-picker-results {
+    position: absolute;
+    z-index: 10;
+    left: 0;
+    right: 0;
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+/* ---------- Dashboard charts (single series, brand blue) ---------- */
+:root {
+    --pc-chart-series: #1e6fd9;
+    --pc-chart-grid: #e8ecf2;
+    --pc-chart-axis-text: #6b7280;
+}
+.pc-tabular {
+    font-variant-numeric: tabular-nums;
+}
+.pc-chart-tip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #0b1f3a;
+    color: #fff;
+    font-size: 12px;
+    line-height: 1.35;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(11, 31, 58, 0.18);
+}
+.pc-colchart-plot {
+    position: relative;
+    margin-left: 34px;
+}
+.pc-colchart-grid {
+    position: absolute;
+    inset: 0;
+}
+.pc-colchart-gridline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px solid var(--pc-chart-grid);
+}
+.pc-colchart-gridline span {
+    position: absolute;
+    right: calc(100% + 8px);
+    top: -8px;
+    font-size: 11px;
+    color: var(--pc-chart-axis-text);
+    font-variant-numeric: tabular-nums;
+}
+.pc-colchart-cols {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: stretch;
+    margin: 0;
+    padding: 0;
+}
+.pc-colchart-slot {
+    flex: 1 1 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    outline: none;
+    cursor: default;
+    border-radius: 4px;
+}
+.pc-colchart-slot.active,
+.pc-colchart-slot:focus-visible {
+    background: rgba(30, 111, 217, 0.06);
+}
+.pc-colchart-bar {
+    position: relative;
+    width: 60%;
+    max-width: 24px;
+    min-height: 0;
+    background: var(--pc-chart-series);
+    border-radius: 4px 4px 0 0;
+}
+.pc-colchart-cap {
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px;
+    font-weight: 600;
+    color: #111827;
+}
+.pc-colchart-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: var(--pc-chart-axis-text);
+}
+.pc-colchart-labels {
+    display: flex;
+    margin: 8px 0 0 34px;
+}
+.pc-colchart-labels span {
+    flex: 1 1 0;
+    text-align: center;
+    font-size: 11px;
+    color: var(--pc-chart-axis-text);
+    white-space: nowrap;
+    overflow: hidden;
+}
+.pc-barlist li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 6px;
+    border-radius: 6px;
+    outline: none;
+}
+.pc-barlist li.active,
+.pc-barlist li:focus-visible {
+    background: rgba(30, 111, 217, 0.06);
+}
+.pc-barlist-label {
+    flex: 0 0 96px;
+    font-size: 13px;
+    color: #374151;
+}
+.pc-barlist-track {
+    position: relative;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+.pc-barlist-bar {
+    height: 16px;
+    min-width: 0;
+    background: var(--pc-chart-series);
+    border-radius: 0 4px 4px 0;
+}
+.pc-barlist-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: #111827;
+    font-variant-numeric: tabular-nums;
+}
+.pc-chart-table {
+    max-height: 240px;
+}
