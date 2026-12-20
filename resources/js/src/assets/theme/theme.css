@@ -316,3 +316,7 @@ body.mini-sidebar:not(.expand-menu) .sidebar .pc-soon {
 .pc-chart-table {
     max-height: 240px;
 }
+
+.pc-prewrap {
+    white-space: pre-wrap;
+}

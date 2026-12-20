@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ReactNode, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
+import { ConsultationStatusBadge } from "../../components/clinical/labels";
+import MedicalHistoryCard from "../../components/clinical/MedicalHistoryCard";
 import AppointmentFormModal from "../../components/reception/AppointmentFormModal";
 import CheckInModal from "../../components/reception/CheckInModal";
 import PatientFormModal from "../../components/reception/PatientFormModal";
@@ -11,6 +13,7 @@ import Modal from "../../components/ui/Modal";
 import PageHeader from "../../components/ui/PageHeader";
 import PageLoader from "../../components/ui/PageLoader";
 import { usePermission } from "../../hooks/usePermission";
+import { consultationsApi } from "../../services/clinical";
 import { patientsApi } from "../../services/reception";
 import { errorMessage } from "../../utils/apiError";
 import { formatDate, formatDateTime, sexLabel } from "../../utils/format";
@@ -161,9 +164,12 @@ const PatientProfile = () => {
                             </div>
                         </div>
                     </div>
+                    <MedicalHistoryCard patientId={p.id} />
                 </div>
 
                 <div className="col-xl-8">
+                    {hasPermission("view consultations") && <ConsultationHistory patientId={p.id} />}
+
                     <div className="card">
                         <div className="card-header d-flex align-items-center justify-content-between">
                             <h5 className="card-title mb-0">Upcoming Appointments</h5>
@@ -259,6 +265,57 @@ const PatientProfile = () => {
                 </p>
             </Modal>
         </>
+    );
+};
+
+/** Latest consultations for the patient, newest first (doctors and admins). */
+const ConsultationHistory = ({ patientId }: { patientId: number }) => {
+    const navigate = useNavigate();
+    const { data, isLoading } = useQuery({
+        queryKey: ["consultations", "patient", patientId],
+        queryFn: () => consultationsApi.list({ patient_id: patientId, per_page: 5 }),
+    });
+    const rows = data?.data ?? [];
+
+    return (
+        <div className="card">
+            <div className="card-header d-flex align-items-center justify-content-between">
+                <h5 className="card-title mb-0">Consultations</h5>
+                {data && data.total > 0 && <span className="badge bg-light text-dark border">{data.total} total</span>}
+            </div>
+            <div className="card-body p-0">
+                {isLoading ? (
+                    <p className="text-muted mb-0 p-3">Loading…</p>
+                ) : rows.length === 0 ? (
+                    <p className="text-muted mb-0 p-3">No consultations yet.</p>
+                ) : (
+                    <div className="table-responsive">
+                        <table className="table mb-0">
+                            <thead className="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Doctor</th>
+                                    <th>Diagnosis</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {rows.map((c) => (
+                                    <tr key={c.id} onClick={() => navigate(`/consultations/${c.id}`)} style={{ cursor: "pointer" }}>
+                                        <td className="pc-nowrap">{formatDateTime(c.consultation_at)}</td>
+                                        <td>{c.doctor.user.name}</td>
+                                        <td>{c.diagnoses.map((d) => d.diagnosis_name).join(", ") || <span className="text-muted">—</span>}</td>
+                                        <td>
+                                            <ConsultationStatusBadge status={c.status} />
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </div>
+        </div>
     );
 };
 

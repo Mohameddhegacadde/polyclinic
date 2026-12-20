@@ -16,7 +16,7 @@ class PatientHistoryController extends BaseController
 {
     protected $model = PatientAllergy::class;
 
-    public function index(int $patientId)
+    public function summary(int $patientId)
     {
         $patient = Patient::find($patientId);
         if (!$patient) {

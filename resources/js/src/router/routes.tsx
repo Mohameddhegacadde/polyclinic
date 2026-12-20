@@ -10,6 +10,11 @@ const VisitList = lazy(() => import("../pages/visits/VisitList"));
 const VisitDetail = lazy(() => import("../pages/visits/VisitDetail"));
 const WaitingQueue = lazy(() => import("../pages/visits/WaitingQueue"));
 const Appointments = lazy(() => import("../pages/appointments/Appointments"));
+const MyQueue = lazy(() => import("../pages/clinical/MyQueue"));
+const ConsultationList = lazy(() => import("../pages/clinical/ConsultationList"));
+const ConsultationWorkspace = lazy(() => import("../pages/clinical/ConsultationWorkspace"));
+const PrescriptionList = lazy(() => import("../pages/clinical/PrescriptionList"));
+const Doctors = lazy(() => import("../pages/clinical/Doctors"));
 const LockScreen = lazy(() => import("../pages/LockScreen"));
 const NotFound = lazy(() => import("../pages/NotFound"));
 const Unauthorized = lazy(() => import("../pages/Unauthorized"));
@@ -38,6 +43,11 @@ export const protectedRoutes: RouteConfig[] = [
     { path: "/visits", element: <VisitList />, layout: "default", title: "Patient Visits", permissions: ["view visits"] },
     { path: "/visits/:id", element: <VisitDetail />, layout: "default", title: "Visit", permissions: ["view visits"] },
     { path: "/appointments", element: <Appointments />, layout: "default", title: "Appointments", permissions: ["view appointments"] },
+    { path: "/my-queue", element: <MyQueue />, layout: "default", title: "My Queue", permissions: ["manage consultations"] },
+    { path: "/consultations", element: <ConsultationList />, layout: "default", title: "Consultations", permissions: ["view consultations"] },
+    { path: "/consultations/:id", element: <ConsultationWorkspace />, layout: "default", title: "Consultation", permissions: ["view consultations"] },
+    { path: "/prescriptions", element: <PrescriptionList />, layout: "default", title: "Prescriptions", permissions: ["view prescriptions"] },
+    { path: "/doctors", element: <Doctors />, layout: "default", title: "Doctors", permissions: ["view doctors"] },
     { path: "/logs", element: <ActivityLogs />, layout: "default", title: "Activity Logs", permissions: ["view logs"] },
     { path: "/unauthorized", element: <Unauthorized />, layout: "default", title: "Unauthorized" },
     { path: "*", element: <NotFound />, layout: "default", title: "Not Found" },

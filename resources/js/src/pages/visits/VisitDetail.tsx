@@ -1,5 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "react-router-dom";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { toast } from "sonner";
+import AllergyBanner from "../../components/clinical/AllergyBanner";
+import { consultationsApi, historyApi } from "../../services/clinical";
 import { AppointmentStatusBadge, VisitStatusBadge, VisitTypeBadge } from "../../components/reception/StatusBadge";
 import { useVisitActions } from "../../components/reception/useVisitActions";
 import EmptyState from "../../components/ui/EmptyState";
@@ -18,10 +21,25 @@ const VisitDetail = () => {
     const { id } = useParams();
     const { hasPermission } = usePermission();
     const actions = useVisitActions();
+    const navigate = useNavigate();
+    const isDoctor = hasPermission("manage consultations");
+
+    // Doctors: offer Start/Continue only when this visit is in their own queue.
+    const myQueue = useQuery({ queryKey: ["my-queue"], queryFn: consultationsApi.myQueue, enabled: isDoctor, retry: false });
+    const startConsultation = useMutation({
+        mutationFn: (visitId: number) => consultationsApi.start(visitId),
+        onSuccess: (c) => navigate(`/consultations/${c.id}`),
+        onError: (err) => toast.error(errorMessage(err)),
+    });
 
     const { data: v, isLoading, isError, error } = useQuery({
         queryKey: ["visits", "detail", Number(id)],
         queryFn: () => visitsApi.get(Number(id)),
+    });
+    const history = useQuery({
+        queryKey: ["history", v?.patient_id],
+        queryFn: () => historyApi.get(v!.patient_id),
+        enabled: !!v,
     });
 
     if (isLoading) return <PageLoader />;
@@ -33,6 +51,7 @@ const VisitDetail = () => {
         );
 
     const doctor = v.current_assignment && v.status !== "waiting" && v.status !== "cancelled" ? v.current_assignment.doctor.user.name : null;
+    const mine = myQueue.data?.visits.find((q) => q.id === v.id);
 
     return (
         <>
@@ -41,10 +60,16 @@ const VisitDetail = () => {
                 crumbs={["Reception", "Patient Visits", v.visit_number]}
                 actions={
                     <>
-                        <Link to="/queue" className="btn btn-white">
+                        <Link to={isDoctor && !hasPermission("manage visits") ? "/my-queue" : "/queue"} className="btn btn-white">
                             <i className="icon-arrow-left me-1" />
-                            Queue
+                            {isDoctor && !hasPermission("manage visits") ? "My Queue" : "Queue"}
                         </Link>
+                        {mine && (
+                            <button type="button" className="btn btn-success" disabled={startConsultation.isPending} onClick={() => startConsultation.mutate(v.id)}>
+                                <i className="icon-stethoscope me-1" />
+                                {mine.consultation ? "Continue Consultation" : "Start Consultation"}
+                            </button>
+                        )}
                         {actions.can.cancel(v) && (
                             <button type="button" className="btn btn-outline-danger" onClick={() => actions.openCancel(v)}>
                                 <i className="icon-circle-x me-1" />
@@ -66,6 +91,8 @@ const VisitDetail = () => {
                     </>
                 }
             />
+
+            {history.data && <AllergyBanner allergies={history.data.allergies} className="mb-3" />}
 
             {v.status === "cancelled" && (
                 <div className="alert alert-danger">

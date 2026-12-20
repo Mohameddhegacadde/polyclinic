@@ -21,11 +21,11 @@ export const sidebarMenu: MenuItem[] = [
     { title: "Patient Visits", icon: "icon-clipboard-list", path: "/visits", permissions: ["view visits"] },
     { title: "Appointments", icon: "icon-calendar-days", path: "/appointments", permissions: ["view appointments"] },
 
-    { title: "Clinical", isSection: true, permissions: ["view consultations", "view doctors", "view prescriptions"] },
-    { title: "Doctors", icon: "icon-stethoscope", soon: true, permissions: ["view doctors"] },
-    { title: "Consultations", icon: "icon-notebook-pen", soon: true, permissions: ["view consultations"] },
-    { title: "Prescriptions", icon: "icon-file-text", soon: true, permissions: ["view prescriptions"] },
-    { title: "Medical Records", icon: "icon-folder-heart", soon: true, permissions: ["view consultations"] },
+    { title: "Clinical", isSection: true, permissions: ["view consultations", "view doctors", "view prescriptions", "manage consultations"] },
+    { title: "My Queue", icon: "icon-heart-pulse", path: "/my-queue", permissions: ["manage consultations"] },
+    { title: "Consultations", icon: "icon-notebook-pen", path: "/consultations", permissions: ["view consultations"] },
+    { title: "Prescriptions", icon: "icon-file-text", path: "/prescriptions", permissions: ["view prescriptions"] },
+    { title: "Doctors", icon: "icon-stethoscope", path: "/doctors", permissions: ["view doctors"] },
 
     { title: "Pharmacy", isSection: true, permissions: ["view medicines", "dispense prescriptions", "view inventory"] },
     { title: "Prescription Queue", icon: "icon-pill", soon: true, permissions: ["dispense prescriptions"] },

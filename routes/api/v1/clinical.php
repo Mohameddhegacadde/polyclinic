@@ -42,7 +42,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Medical history on the patient (allergies are a safety warning: visible with the patient).
     Route::prefix('patients/{patientId}/history')->whereNumber('patientId')->group(function () {
-        Route::get('/', [PatientHistoryController::class, 'index'])->middleware('permission:view patients|view consultations');
+        Route::get('/', [PatientHistoryController::class, 'summary'])->middleware('permission:view patients|view consultations');
         Route::post('/allergies', [PatientHistoryController::class, 'storeAllergy'])->middleware('permission:edit patients|manage consultations');
         Route::patch('/allergies/{id}', [PatientHistoryController::class, 'updateAllergy'])->middleware('permission:edit patients|manage consultations')->whereNumber('id');
         Route::post('/conditions', [PatientHistoryController::class, 'storeCondition'])->middleware('permission:edit patients|manage consultations');

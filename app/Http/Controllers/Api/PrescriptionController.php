@@ -56,6 +56,7 @@ class PrescriptionController extends BaseController
 
     public function show($id)
     {
+        $doctorId = request()->user()->doctor?->id;
         $prescription = Prescription::with([
             ...self::RELATIONS,
             'items.medicine' => fn ($q) => $q->withAvailableStock(),
@@ -63,7 +64,12 @@ class PrescriptionController extends BaseController
             'cancelledBy:id,name',
         ])->find($id);
 
-        return $prescription ? $this->successResponse($prescription) : $this->notFoundResponse('Prescription not found');
+        if (!$prescription) {
+            return $this->notFoundResponse('Prescription not found');
+        }
+        $prescription->setAttribute('is_own', $doctorId !== null && $prescription->consultation?->doctor_id === $doctorId);
+
+        return $this->successResponse($prescription);
     }
 
     public function cancel(Request $request, int $id)

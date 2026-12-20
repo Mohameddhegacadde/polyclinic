@@ -281,6 +281,7 @@ class ConsultationController extends BaseController
 
         return [
             ...$consultation->toArray(),
+            'is_own' => $consultation->doctor_id === $request->user()->doctor?->id,
             'can_edit' => $consultation->isDraft() && $consultation->doctor_id === $request->user()->doctor?->id,
             'previous_consultations' => Consultation::with(['diagnoses:id,diagnosis_code,diagnosis_name', 'doctor.user:id,name'])
                 ->whereHas('visit', fn ($q) => $q->where('patient_id', $consultation->visit->patient_id))
