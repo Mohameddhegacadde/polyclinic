@@ -21,6 +21,8 @@ export interface MedicineOption {
     strength: string | null;
     dosage_form: string | null;
     available_stock: string | number | null;
+    default_sale_price?: string;
+    is_prescription_required?: boolean;
     unit: { id: number; unit_name: string; abbreviation: string } | null;
 }
 

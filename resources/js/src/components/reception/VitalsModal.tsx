@@ -1,3 +1,4 @@
+import { blockSignKeys, clampInput } from "../../utils/numeric";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -100,8 +101,10 @@ const VitalsModal = ({ visit, onClose }: VitalsModalProps) => {
                                             min={f.min}
                                             max={f.max}
                                             className={`form-control${invalid(errors[f.key])}`}
+                                            placeholder={`Enter ${f.label.toLowerCase()}`}
                                             value={values[f.key] ?? ""}
-                                            onChange={(e) => set(f.key, e.target.value)}
+                                            onKeyDown={blockSignKeys}
+                                            onChange={(e) => set(f.key, clampInput(e.target.value, f.min ?? 0))}
                                         />
                                         <span className="input-group-text fs-12">{f.unit}</span>
                                     </div>
@@ -110,7 +113,7 @@ const VitalsModal = ({ visit, onClose }: VitalsModalProps) => {
                         ))}
                     </div>
                     <Field label="Notes" error={errors.notes} className="mb-0" htmlFor="vs-notes">
-                        <input id="vs-notes" maxLength={255} className={`form-control${invalid(errors.notes)}`} value={values.notes ?? ""} onChange={(e) => set("notes", e.target.value)} />
+                        <input id="vs-notes" placeholder="Observations (optional)" maxLength={255} className={`form-control${invalid(errors.notes)}`} value={values.notes ?? ""} onChange={(e) => set("notes", e.target.value)} />
                     </Field>
                 </form>
             )}

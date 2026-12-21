@@ -6,7 +6,7 @@ interface LogoProps {
 }
 
 /** Text logo used instead of the template's DreamPOS images. */
-const Logo = ({ className = "", to = "/dashboard" }: LogoProps) => (
+const Logo = ({ className = "", to = "/" }: LogoProps) => (
     <Link to={to} className={`pc-logo ${className}`}>
         <span className="pc-logo-mark">
             <i className="icon-hospital" />

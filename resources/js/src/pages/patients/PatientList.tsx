@@ -1,5 +1,6 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import PatientFormModal from "../../components/reception/PatientFormModal";
 import DataTable, { Column } from "../../components/ui/DataTable";
@@ -11,10 +12,27 @@ import { patientsApi } from "../../services/reception";
 import { Patient } from "../../types/reception";
 import { errorMessage } from "../../utils/apiError";
 import { formatDate, sexLabel } from "../../utils/format";
+import ConfirmModal from "../../components/ui/ConfirmModal";
+import RowActions from "../../components/ui/RowActions";
 
 const PatientList = () => {
     const navigate = useNavigate();
     const { hasPermission } = usePermission();
+    const queryClient = useQueryClient();
+    const [editing, setEditing] = useState<Patient | null>(null);
+    const [deleting, setDeleting] = useState<Patient | null>(null);
+    const remove = useMutation({
+        mutationFn: (id: number) => patientsApi.remove(id),
+        onSuccess: () => {
+            toast.success("Patient deleted");
+            setDeleting(null);
+            queryClient.invalidateQueries({ queryKey: ["patients"] });
+        },
+        onError: (err) => {
+            toast.error(errorMessage(err));
+            setDeleting(null);
+        },
+    });
     const [page, setPage] = useState(1);
     const [search, setSearch] = useState("");
     const [status, setStatus] = useState("active");
@@ -51,6 +69,20 @@ const PatientList = () => {
         { key: "age", header: "Age", className: "pc-nowrap", render: (p) => (p.age ?? "—") },
         { key: "phone", header: "Phone", className: "pc-nowrap", render: (p) => p.phone ?? "—" },
         { key: "registered", header: "Registered", className: "pc-nowrap", render: (p) => formatDate(p.registered_at) },
+        {
+            key: "actions",
+            header: "Actions",
+            className: "text-end",
+            render: (p) => (
+                <RowActions
+                    actions={[
+                        { label: "View profile", icon: "icon-eye", onClick: () => navigate(`/patients/${p.id}`) },
+                        { label: "Edit patient", icon: "icon-pencil", tone: "edit", hidden: !hasPermission("edit patients"), onClick: () => setEditing(p) },
+                        { label: "Delete patient", icon: "icon-trash-2", tone: "danger", hidden: !hasPermission("delete patients"), onClick: () => setDeleting(p) },
+                    ]}
+                />
+            ),
+        },
     ];
 
     return (
@@ -137,6 +169,16 @@ const PatientList = () => {
             </div>
 
             <PatientFormModal open={creating} onClose={() => setCreating(false)} onSaved={(p) => navigate(`/patients/${p.id}`)} />
+            <PatientFormModal open={!!editing} patient={editing} onClose={() => setEditing(null)} onSaved={() => queryClient.invalidateQueries({ queryKey: ["patients"] })} />
+            <ConfirmModal
+                open={!!deleting}
+                title="Delete patient"
+                message={<>Delete <strong>{deleting?.full_name}</strong>? Patients in the queue or with upcoming appointments cannot be deleted.</>}
+                confirmLabel="Delete"
+                submitting={remove.isPending}
+                onClose={() => setDeleting(null)}
+                onConfirm={() => deleting && remove.mutate(deleting.id)}
+            />
         </>
     );
 };

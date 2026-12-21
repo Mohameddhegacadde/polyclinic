@@ -16,7 +16,7 @@ const PageHeader = ({ title, crumbs, actions }: PageHeaderProps) => (
             <nav aria-label="breadcrumb">
                 <ol className="breadcrumb mb-0 p-0">
                     <li className="breadcrumb-item">
-                        <Link to="/dashboard">
+                        <Link to="/">
                             <span>
                                 <i className="icon-house" />
                             </span>{" "}

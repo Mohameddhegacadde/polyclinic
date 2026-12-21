@@ -9,6 +9,8 @@ import Modal from "../ui/Modal";
 import DoctorSelect from "./DoctorSelect";
 import Field, { invalid } from "./Field";
 import PatientPicker from "./PatientPicker";
+import TimePicker from "../ui/TimePicker";
+import DatePicker from "../ui/DatePicker";
 
 interface AppointmentFormModalProps {
     open: boolean;
@@ -135,12 +137,12 @@ const AppointmentFormModal = ({ open, appointment, patient, defaultDate, onClose
                         <div className="row">
                             <div className="col-sm-5">
                                 <Field label="Date" required htmlFor="ap-date">
-                                    <input id="ap-date" type="date" className={`form-control${invalid(errors.scheduled_at)}`} min={localDate()} value={date} onChange={(e) => { setDate(e.target.value); setErrors((er) => ({ ...er, scheduled_at: "" })); }} />
+                                    <DatePicker id="ap-date" min={localDate()} placeholder="Choose appointment date" invalid={!!errors.scheduled_at} value={date} onChange={(v) => { setDate(v); setErrors((er) => ({ ...er, scheduled_at: "" })); }} />
                                 </Field>
                             </div>
                             <div className="col-sm-4 col-7">
                                 <Field label="Time" required htmlFor="ap-time">
-                                    <input id="ap-time" type="time" step={300} className={`form-control${invalid(errors.scheduled_at)}`} value={time} onChange={(e) => { setTime(e.target.value); setErrors((er) => ({ ...er, scheduled_at: "" })); }} />
+                                    <TimePicker id="ap-time" placeholder="Choose time" invalid={!!errors.scheduled_at} value={time} onChange={(v) => { setTime(v); setErrors((er) => ({ ...er, scheduled_at: "" })); }} />
                                 </Field>
                             </div>
                             <div className="col-sm-3 col-5">
@@ -162,7 +164,7 @@ const AppointmentFormModal = ({ open, appointment, patient, defaultDate, onClose
                             <input id="ap-reason" maxLength={255} className={`form-control${invalid(errors.reason)}`} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Follow-up, check-up" />
                         </Field>
                         <Field label="Notes" error={errors.notes} className="mb-lg-0" htmlFor="ap-notes">
-                            <textarea id="ap-notes" rows={2} maxLength={1000} className={`form-control${invalid(errors.notes)}`} value={notes} onChange={(e) => setNotes(e.target.value)} />
+                            <textarea id="ap-notes" placeholder="Anything the doctor or reception should know (optional)" rows={2} maxLength={1000} className={`form-control${invalid(errors.notes)}`} value={notes} onChange={(e) => setNotes(e.target.value)} />
                         </Field>
                     </div>
 

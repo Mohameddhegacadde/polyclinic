@@ -2,12 +2,13 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import DataTable, { Column } from "../../components/ui/DataTable";
 import Modal from "../../components/ui/Modal";
+import DateRangePicker from "../../components/ui/DateRangePicker";
 import PageHeader from "../../components/ui/PageHeader";
 import Pagination from "../../components/ui/Pagination";
 import { useDebounce } from "../../hooks/useDebounce";
 import { logsApi } from "../../services/logs";
 import { IApiResponse } from "../../types";
-import { formatDateTime, titleCase } from "../../utils/format";
+import { formatDateTime, localDate, titleCase } from "../../utils/format";
 
 interface ActivityLog {
     id: number;
@@ -119,13 +120,9 @@ const ActivityLogs = () => {
                                 ))}
                             </select>
                         </div>
-                        <div className="col-lg-2 col-md-4 col-6">
-                            <label className="form-label fs-13 mb-1">From</label>
-                            <input type="date" className="form-control" value={dateFrom} max={dateTo || undefined} onChange={(e) => resetPage(setDateFrom)(e.target.value)} />
-                        </div>
-                        <div className="col-lg-2 col-md-4 col-6">
-                            <label className="form-label fs-13 mb-1">To</label>
-                            <input type="date" className="form-control" value={dateTo} min={dateFrom || undefined} onChange={(e) => resetPage(setDateTo)(e.target.value)} />
+                        <div className="col-xl-4 col-md-6">
+                            <label className="form-label fs-13 mb-1">Date range</label>
+                            <DateRangePicker from={dateFrom} to={dateTo} max={localDate()} onChange={(a, b) => { resetPage(setDateFrom)(a); resetPage(setDateTo)(b); }} />
                         </div>
                         <div className="col-lg-2 col-md-4">
                             <button

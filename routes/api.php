@@ -42,5 +42,19 @@ Route::prefix('v1')->group(function () {
     // Clinical (consultations, prescriptions, diagnoses, medical history)
     Route::group([], base_path('routes/api/v1/clinical.php'));
 
+    // Pharmacy (queue, dispensing, medicines, inventory)
+    Route::group([], base_path('routes/api/v1/pharmacy.php'));
+
+    // Finance (invoices, payments, expenses, reports)
+    Route::group([], base_path('routes/api/v1/finance.php'));
+
+    // Trash (restore / permanently delete soft-deleted records)
+    Route::middleware(['auth:sanctum', 'permission:view trash items'])->prefix('trash')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Api\TrashController::class, 'summary']);
+        Route::get('/{type}', [\App\Http\Controllers\Api\TrashController::class, 'records']);
+        Route::post('/{type}/{id}/restore', [\App\Http\Controllers\Api\TrashController::class, 'restoreRecord'])->whereNumber('id');
+        Route::delete('/{type}/{id}', [\App\Http\Controllers\Api\TrashController::class, 'forceRecord'])->whereNumber('id');
+    });
+
     // (Profile routes are defined once, in routes/api/v1/auth.php.)
 });

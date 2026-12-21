@@ -19,7 +19,7 @@ const Login = () => {
 
     // Only allow in-app redirects (prevents open redirects via ?redirect=).
     const redirectParam = decodeURIComponent(searchParams.get("redirect") || "");
-    const redirect = redirectParam.startsWith("/") && !redirectParam.startsWith("//") ? redirectParam : "/dashboard";
+    const redirect = redirectParam.startsWith("/") && !redirectParam.startsWith("//") ? redirectParam : "/";
 
     if (isAuthenticated && !login.isPending) {
         return <Navigate to={redirect} replace />;
@@ -32,10 +32,16 @@ const Login = () => {
             await login.mutateAsync({ email, password, rememberMe: remember });
             navigate(redirect, { replace: true });
         } catch (error: any) {
-            // Toast + alert come from useLogin's error; only validation errors
-            // for the two fields are shown under the inputs.
-            const { email: emailErr, password: passwordErr } = error?.errors ?? {};
-            setErrors({ ...(emailErr && { email: emailErr }), ...(passwordErr && { password: passwordErr }) });
+            // Show the problem on the inputs themselves (no alert / toast).
+            const { email: emailErr, password: passwordErr, auth: authErr } = error?.errors ?? {};
+            const message = error?.message || "Sign in failed. Please try again.";
+            if (emailErr || passwordErr) {
+                setErrors({ ...(emailErr && { email: emailErr }), ...(passwordErr && { password: passwordErr }) });
+            } else {
+                // Wrong credentials / disabled account: mark both fields, explain under the password.
+                const text = authErr?.[0] || message;
+                setErrors({ email: [""], password: [text] });
+            }
         }
     };
 
@@ -46,14 +52,18 @@ const Login = () => {
                     <label className="form-label" htmlFor="email">
                         Email Address<span className="text-danger"> *</span>
                     </label>
-                    <div className="input-group input-group-flat w-100">
+                    <div className={`input-group input-group-flat w-100${errors.email ? " pc-invalid" : ""}`}>
                         <input
                             id="email"
                             type="email"
-                            className={`form-control${errors.email ? " is-invalid" : ""}`}
+                            className="form-control"
+                            aria-invalid={!!errors.email}
                             placeholder="Enter email address"
                             value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                            onChange={(e) => {
+                                setEmail(e.target.value);
+                                if (errors.email) setErrors({});
+                            }}
                             autoComplete="email"
                             autoFocus
                             required
@@ -62,21 +72,30 @@ const Login = () => {
                             <i className="icon-mail" />
                         </span>
                     </div>
-                    {errors.email && <div className="invalid-feedback d-block">{errors.email[0]}</div>}
+                    {errors.email?.[0] && (
+                        <div className="pc-field-error" role="alert">
+                            <i className="icon-circle-alert" />
+                            {errors.email[0]}
+                        </div>
+                    )}
                 </div>
 
                 <div className="mb-3 text-start">
                     <label className="form-label" htmlFor="password">
                         Password<span className="text-danger"> *</span>
                     </label>
-                    <div className="input-group input-group-flat pass-group w-100">
+                    <div className={`input-group input-group-flat pass-group w-100${errors.password ? " pc-invalid" : ""}`}>
                         <input
                             id="password"
                             type={showPassword ? "text" : "password"}
-                            className={`form-control pass-input${errors.password ? " is-invalid" : ""}`}
+                            className="form-control pass-input"
+                            aria-invalid={!!errors.password}
                             placeholder="Enter password"
                             value={password}
-                            onChange={(e) => setPassword(e.target.value)}
+                            onChange={(e) => {
+                                setPassword(e.target.value);
+                                if (errors.password) setErrors({});
+                            }}
                             autoComplete="current-password"
                             required
                         />
@@ -89,7 +108,12 @@ const Login = () => {
                             <i className={showPassword ? "icon-eye" : "icon-eye-off"} />
                         </span>
                     </div>
-                    {errors.password && <div className="invalid-feedback d-block">{errors.password[0]}</div>}
+                    {errors.password?.[0] && (
+                        <div className="pc-field-error" role="alert">
+                            <i className="icon-circle-alert" />
+                            {errors.password[0]}
+                        </div>
+                    )}
                 </div>
 
                 <div className="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
@@ -100,12 +124,6 @@ const Login = () => {
                         </label>
                     </div>
                 </div>
-
-                {login.error && !Object.keys(errors).length && (
-                    <div className="alert alert-danger py-2 text-start fs-13" role="alert">
-                        {(login.error as any).message || "Sign in failed."}
-                    </div>
-                )}
 
                 <div className="mb-4">
                     <button type="submit" className="btn btn-primary-gradient w-100" disabled={login.isPending || !email || !password}>

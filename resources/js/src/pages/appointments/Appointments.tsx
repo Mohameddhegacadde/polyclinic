@@ -15,6 +15,7 @@ import { appointmentsApi } from "../../services/reception";
 import { Appointment } from "../../types/reception";
 import { errorMessage, fieldErrors } from "../../utils/apiError";
 import { addDays, formatLongDate, formatTime, localDate } from "../../utils/format";
+import DatePicker from "../../components/ui/DatePicker";
 
 type Action = "confirm" | "no-show" | "check-in";
 
@@ -229,7 +230,7 @@ const Appointments = () => {
                                 </button>
                             )}
                         </div>
-                        <input type="date" className="form-control w-auto" value={date} onChange={(e) => e.target.value && goTo(e.target.value)} aria-label="Pick a date" />
+                        <DatePicker className="pc-date-nav" value={date} onChange={(v) => v && goTo(v)} aria-label="Pick a date" />
                     </div>
                     <div className="row g-2 align-items-end">
                         <div className="col-lg-4 col-md-6">

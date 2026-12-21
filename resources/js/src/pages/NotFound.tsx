@@ -8,7 +8,7 @@ const NotFound = () => (
             title="Page not found"
             message="The page you requested does not exist or has not been built yet."
             action={
-                <Link className="btn btn-primary" to="/dashboard">
+                <Link className="btn btn-primary" to="/">
                     Back to dashboard
                 </Link>
             }

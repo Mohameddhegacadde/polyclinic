@@ -46,8 +46,8 @@ class SettingsController extends Controller
                 'host' => $details['host'] ?? '',
                 'port' => $details['port'] ?? 587,
                 'encryption' => $details['encryption'] ?? 'tls',
-                'username' => $credentials['username'] ?? '',
-                'password' => $credentials['password'] ?? '',
+                'username' => $details['username'] ?? '',
+                'password' => '',
             ];
         }
 
@@ -69,10 +69,15 @@ class SettingsController extends Controller
             'port' => 'required|integer|min:1|max:65535',
             'encryption' => 'required|string|in:tls,ssl,none',
             'username' => 'required|string|max:255',
-            'password' => 'required|string|max:255',
+            'password' => 'nullable|string|max:255',
         ]);
 
         try {
+            $existing = Settings::where('setting_type', 'email')->where('name', 'smtp')->first();
+            $oldPassword = $existing && $existing->details ? (json_decode($existing->details, true)['password'] ?? '') : '';
+            if (! $request->filled('password') && $oldPassword === '') {
+                throw ValidationException::withMessages(['password' => ['The password field is required.']]);
+            }
             $details = [
                 'from_name' => $request->from_name,
                 'from_email' => $request->from_email,
@@ -80,7 +85,7 @@ class SettingsController extends Controller
                 'port' => $request->port,
                 'encryption' => $request->encryption,
                 'username' => $request->username,
-                'password' => $request->password,
+                'password' => $request->filled('password') ? $request->password : $oldPassword,
             ];
 
             Settings::updateOrCreate(

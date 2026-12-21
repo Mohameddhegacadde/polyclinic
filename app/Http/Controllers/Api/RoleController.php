@@ -27,6 +27,49 @@ class RoleController extends BaseController
         ]
     ];
 
+    public function index(Request $request)
+    {
+        $query = Role::query()->with('permissions:id,name')->withCount('users');
+        if ($q = trim((string) $request->input('q'))) {
+            $query->where('name', 'like', "%{$q}%");
+        }
+
+        return $this->paginateResponse($query->orderBy('name'), $request);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $role = Role::find($id);
+        if (! $role) {
+            return $this->notFoundResponse();
+        }
+        if ($role->name === 'admin') {
+            return $this->errorResponse('The admin role is built in and cannot be renamed.', [], 422);
+        }
+        $data = $request->validate(['name' => 'required|string|max:255|unique:roles,name,' . $role->id]);
+        $role->update($data);
+
+        return $this->successResponse($role->load('permissions:id,name'), 'Role updated successfully');
+    }
+
+    public function destroy($id)
+    {
+        $role = Role::withCount('users')->find($id);
+        if (! $role) {
+            return $this->notFoundResponse();
+        }
+        if ($role->name === 'admin') {
+            return $this->errorResponse('The admin role is built in and cannot be deleted.', [], 422);
+        }
+        if ($role->users_count > 0) {
+            return $this->errorResponse("{$role->users_count} user(s) still have this role. Move them to another role first.", [], 422);
+        }
+        $role->forceDelete();
+        $this->logActivity('Role was deleted', $role, [], 'deleted');
+
+        return $this->noContentResponse('Role deleted successfully');
+    }
+
     /**
      * Assign/sync permissions to a role
      * This will add new permissions and remove ones not in the list
@@ -41,6 +84,9 @@ class RoleController extends BaseController
         $role = Role::find($id);
         if (!$role) {
             return $this->notFoundResponse('Role not found');
+        }
+        if ($role->name === 'admin') {
+            return $this->errorResponse('The admin role always has every permission and cannot be edited.', [], 422);
         }
 
         try {

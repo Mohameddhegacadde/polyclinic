@@ -57,7 +57,7 @@ class RolePermissionSeeder extends Seeder
             'view visits', 'manage visits', 'assign doctors',
             'view appointments', 'manage appointments',
             'view doctors',
-            'view invoices', 'record payments',
+            'view invoices', 'manage invoices', 'record payments',
         ],
         'doctor' => [
             'view dashboard',

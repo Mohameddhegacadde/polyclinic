@@ -7,6 +7,7 @@ import { ApiError, errorMessage, fieldErrors } from "../../utils/apiError";
 import { formatDate, localDate } from "../../utils/format";
 import Modal from "../ui/Modal";
 import Field, { invalid } from "./Field";
+import DatePicker from "../ui/DatePicker";
 
 interface PatientFormModalProps {
     open: boolean;
@@ -171,7 +172,11 @@ const PatientFormModal = ({ open, patient, onClose, onSaved }: PatientFormModalP
                             </select>
                         </Field>
                     </div>
-                    {text("date_of_birth", "Date of Birth", { type: "date" })}
+                    <div className="col-md-4">
+                        <Field label="Date of Birth" error={errors.date_of_birth} htmlFor="pf-date_of_birth">
+                            <DatePicker id="pf-date_of_birth" max={localDate()} clearable placeholder="Select date of birth" invalid={!!errors.date_of_birth} value={form.date_of_birth ?? ""} onChange={(v) => set("date_of_birth", v as never)} />
+                        </Field>
+                    </div>
                     <div className="col-md-4">
                         <Field label="Blood Group" error={errors.blood_group} htmlFor="pf-blood">
                             <select id="pf-blood" className={`form-select${invalid(errors.blood_group)}`} value={form.blood_group ?? ""} onChange={(e) => set("blood_group", e.target.value)}>
@@ -186,15 +191,15 @@ const PatientFormModal = ({ open, patient, onClose, onSaved }: PatientFormModalP
 
                 <h6 className="mb-3">Contact</h6>
                 <div className="row">
-                    {text("phone", "Phone", { type: "tel", max: 30 })}
-                    {text("email", "Email", { type: "email", max: 150 })}
-                    {text("address", "Address", { max: 255 })}
-                    {text("emergency_contact_name", "Emergency Contact", { col: "col-md-6", max: 150 })}
-                    {text("emergency_contact_phone", "Emergency Contact Phone", { col: "col-md-6", type: "tel", max: 30 })}
+                    {text("phone", "Phone", { type: "tel", max: 30, placeholder: "e.g. +252 61 000 0000" })}
+                    {text("email", "Email", { type: "email", max: 150, placeholder: "name@example.com" })}
+                    {text("address", "Address", { max: 255, placeholder: "District, street or landmark" })}
+                    {text("emergency_contact_name", "Emergency Contact", { col: "col-md-6", max: 150, placeholder: "Full name of a relative or friend" })}
+                    {text("emergency_contact_phone", "Emergency Contact Phone", { col: "col-md-6", type: "tel", max: 30, placeholder: "e.g. +252 61 000 0000" })}
                 </div>
 
                 <Field label="Notes" error={errors.notes} htmlFor="pf-notes">
-                    <textarea id="pf-notes" rows={2} className={`form-control${invalid(errors.notes)}`} maxLength={2000} value={form.notes ?? ""} onChange={(e) => set("notes", e.target.value)} />
+                    <textarea id="pf-notes" placeholder="Other information about the patient (optional)" rows={2} className={`form-control${invalid(errors.notes)}`} maxLength={2000} value={form.notes ?? ""} onChange={(e) => set("notes", e.target.value)} />
                 </Field>
 
                 {editing && (

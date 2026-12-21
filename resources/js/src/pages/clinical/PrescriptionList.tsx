@@ -6,6 +6,7 @@ import { medicineLabel, PRESCRIPTION_STATUS_OPTIONS, PrescriptionStatusBadge, RO
 import ReasonModal from "../../components/reception/ReasonModal";
 import DataTable, { Column } from "../../components/ui/DataTable";
 import Modal from "../../components/ui/Modal";
+import DateRangePicker from "../../components/ui/DateRangePicker";
 import PageHeader from "../../components/ui/PageHeader";
 import PageLoader from "../../components/ui/PageLoader";
 import Pagination from "../../components/ui/Pagination";
@@ -15,6 +16,7 @@ import { prescriptionsApi } from "../../services/clinical";
 import { Prescription } from "../../types/clinical";
 import { errorMessage, fieldErrors } from "../../utils/apiError";
 import { addDays, formatDateTime, formatNumber, localDate } from "../../utils/format";
+import RowActions from "../../components/ui/RowActions";
 
 const PrescriptionList = () => {
     const { hasPermission } = usePermission();
@@ -60,6 +62,12 @@ const PrescriptionList = () => {
         { key: "doctor", header: "Doctor", render: (p) => p.consultation?.doctor.user.name },
         { key: "items", header: "Items", className: "text-center", render: (p) => p.items_count ?? "—" },
         { key: "status", header: "Status", render: (p) => <PrescriptionStatusBadge status={p.status} /> },
+        {
+            key: "actions",
+            header: "Actions",
+            className: "text-end",
+            render: (p) => <RowActions actions={[{ label: "View prescription", icon: "icon-eye", onClick: () => setOpenId(p.id) }]} />,
+        },
     ];
 
     return (
@@ -86,13 +94,9 @@ const PrescriptionList = () => {
                                 <input type="search" className="form-control" placeholder="Prescription no. or patient" value={search} onChange={(e) => reset(setSearch)(e.target.value)} />
                             </div>
                         </div>
-                        <div className="col-xl-2 col-md-3 col-6">
-                            <label className="form-label fs-13 mb-1">From</label>
-                            <input type="date" className="form-control" value={dateFrom} max={dateTo || undefined} onChange={(e) => reset(setDateFrom)(e.target.value)} />
-                        </div>
-                        <div className="col-xl-2 col-md-3 col-6">
-                            <label className="form-label fs-13 mb-1">To</label>
-                            <input type="date" className="form-control" value={dateTo} min={dateFrom || undefined} onChange={(e) => reset(setDateTo)(e.target.value)} />
+                        <div className="col-xl-4 col-md-6">
+                            <label className="form-label fs-13 mb-1">Date range</label>
+                            <DateRangePicker from={dateFrom} to={dateTo} max={localDate()} onChange={(a, b) => { reset(setDateFrom)(a); reset(setDateTo)(b); }} />
                         </div>
                         <div className="col-xl-2 col-md-4 col-6">
                             <label className="form-label fs-13 mb-1">Status</label>

@@ -6,6 +6,7 @@ import DoctorSelect from "../../components/reception/DoctorSelect";
 import { VISIT_STATUS_OPTIONS, VisitStatusBadge, VisitTypeBadge } from "../../components/reception/StatusBadge";
 import { useVisitActions, VisitActionButtons } from "../../components/reception/useVisitActions";
 import DataTable, { Column } from "../../components/ui/DataTable";
+import DateRangePicker from "../../components/ui/DateRangePicker";
 import PageHeader from "../../components/ui/PageHeader";
 import Pagination from "../../components/ui/Pagination";
 import { useDebounce } from "../../hooks/useDebounce";
@@ -94,13 +95,9 @@ const VisitList = () => {
                                 <input type="search" className="form-control" placeholder="Patient, phone or visit no." value={search} onChange={(e) => reset(setSearch)(e.target.value)} />
                             </div>
                         </div>
-                        <div className="col-xl-2 col-md-3 col-6">
-                            <label className="form-label fs-13 mb-1">From</label>
-                            <input type="date" className="form-control" value={dateFrom} max={dateTo || undefined} onChange={(e) => reset(setDateFrom)(e.target.value)} />
-                        </div>
-                        <div className="col-xl-2 col-md-3 col-6">
-                            <label className="form-label fs-13 mb-1">To</label>
-                            <input type="date" className="form-control" value={dateTo} min={dateFrom || undefined} onChange={(e) => reset(setDateTo)(e.target.value)} />
+                        <div className="col-xl-4 col-md-6">
+                            <label className="form-label fs-13 mb-1">Date range</label>
+                            <DateRangePicker from={dateFrom} to={dateTo} max={localDate()} onChange={(a, b) => { reset(setDateFrom)(a); reset(setDateTo)(b); }} />
                         </div>
                         <div className="col-xl-2 col-md-4 col-6">
                             <label className="form-label fs-13 mb-1">Status</label>

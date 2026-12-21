@@ -45,7 +45,7 @@ const ReasonModal = ({ open, title, description, confirmLabel, submitting, error
             <form id="reason-form" onSubmit={submit}>
                 {description && <p className="mb-3">{description}</p>}
                 <Field label="Reason" required error={error} className="mb-0">
-                    <input className={`form-control${invalid(error)}`} maxLength={255} value={reason} onChange={(e) => setReason(e.target.value)} autoFocus />
+                    <input placeholder="Write the reason here" className={`form-control${invalid(error)}`} maxLength={255} value={reason} onChange={(e) => setReason(e.target.value)} autoFocus />
                 </Field>
             </form>
         </Modal>

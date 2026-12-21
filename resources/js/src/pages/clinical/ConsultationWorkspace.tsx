@@ -18,6 +18,7 @@ import { consultationsApi, diagnosesApi, NotesInput, prescriptionsApi } from "..
 import { ConsultationDetail, Diagnosis, PrescriptionItem } from "../../types/clinical";
 import { errorMessage, fieldErrors } from "../../utils/apiError";
 import { addDays, formatDate, formatDateTime, formatNumber, localDate, sexLabel } from "../../utils/format";
+import DatePicker from "../../components/ui/DatePicker";
 
 const NOTE_FIELDS: { key: keyof NotesInput; label: string; placeholder: string }[] = [
     { key: "history_of_present_illness", label: "History of Present Illness", placeholder: "Onset, duration, symptoms, what has been tried…" },
@@ -234,7 +235,7 @@ const ConsultationWorkspace = () => {
                                     ))}
                                     <div className="d-flex align-items-end justify-content-between flex-wrap gap-2">
                                         <Field label="Follow-up date" error={noteErrors.follow_up_date} className="mb-0" htmlFor="cn-follow">
-                                            <input id="cn-follow" type="date" min={addDays(localDate(), 1)} className={`form-control${invalid(noteErrors.follow_up_date)}`} value={notes.follow_up_date ?? ""} onChange={(e) => setNotes((n) => ({ ...n, follow_up_date: e.target.value }))} />
+                                            <DatePicker id="cn-follow" min={addDays(localDate(), 1)} clearable placeholder="Choose follow-up date" invalid={!!noteErrors.follow_up_date} value={notes.follow_up_date ?? ""} onChange={(v) => setNotes((n) => ({ ...n, follow_up_date: v }))} />
                                         </Field>
                                         <button type="submit" className="btn btn-primary" disabled={!dirty || saveNotes.isPending}>
                                             {saveNotes.isPending && <span className="spinner-border spinner-border-sm me-2" />}
@@ -482,7 +483,7 @@ const ConsultationWorkspace = () => {
                 }
             >
                 <Field label="Diagnosis name" required className="mb-0" hint="It is added to the shared list so other doctors can use it.">
-                    <input className="form-control" maxLength={180} value={newDiagnosis ?? ""} onChange={(e) => setNewDiagnosis(e.target.value)} autoFocus />
+                    <input placeholder="Diagnosis name" className="form-control" maxLength={180} value={newDiagnosis ?? ""} onChange={(e) => setNewDiagnosis(e.target.value)} autoFocus />
                 </Field>
             </Modal>
 

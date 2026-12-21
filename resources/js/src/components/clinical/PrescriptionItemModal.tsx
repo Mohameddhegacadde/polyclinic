@@ -1,3 +1,4 @@
+import { blockSignKeys, clampInput } from "../../utils/numeric";
 import { useMutation } from "@tanstack/react-query";
 import { FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -195,7 +196,7 @@ const PrescriptionItemModal = ({ consultationId, open, item, onClose, onSaved }:
                     </div>
                     <div className="col-md-4">
                         <Field label="Frequency" required error={errors.frequency} htmlFor="rx-freq">
-                            <input id="rx-freq" list="rx-freq-list" className={`form-control${invalid(errors.frequency)}`} maxLength={100} value={form.frequency} onChange={(e) => set("frequency", e.target.value)} />
+                            <input id="rx-freq" placeholder="e.g. Twice daily" list="rx-freq-list" className={`form-control${invalid(errors.frequency)}`} maxLength={100} value={form.frequency} onChange={(e) => set("frequency", e.target.value)} />
                             <datalist id="rx-freq-list">
                                 {FREQUENCIES.map((f) => (
                                     <option key={f} value={f} />
@@ -205,7 +206,7 @@ const PrescriptionItemModal = ({ consultationId, open, item, onClose, onSaved }:
                     </div>
                     <div className="col-md-4">
                         <Field label="Duration" required error={errors.duration} htmlFor="rx-dur">
-                            <input id="rx-dur" list="rx-dur-list" className={`form-control${invalid(errors.duration)}`} maxLength={100} value={form.duration} onChange={(e) => set("duration", e.target.value)} />
+                            <input id="rx-dur" placeholder="e.g. 5 days" list="rx-dur-list" className={`form-control${invalid(errors.duration)}`} maxLength={100} value={form.duration} onChange={(e) => set("duration", e.target.value)} />
                             <datalist id="rx-dur-list">
                                 {DURATIONS.map((d) => (
                                     <option key={d} value={d} />
@@ -216,7 +217,7 @@ const PrescriptionItemModal = ({ consultationId, open, item, onClose, onSaved }:
                     <div className="col-md-4">
                         <Field label="Quantity to dispense" required error={errors.quantity_prescribed} htmlFor="rx-qty">
                             <div className="input-group">
-                                <input id="rx-qty" type="number" min="0" step="any" inputMode="decimal" className={`form-control${invalid(errors.quantity_prescribed)}`} value={form.quantity_prescribed} onChange={(e) => set("quantity_prescribed", e.target.value)} />
+                                <input id="rx-qty" placeholder="Total quantity to dispense" type="number" min="1" step="any" inputMode="decimal" className={`form-control${invalid(errors.quantity_prescribed)}`} value={form.quantity_prescribed} onKeyDown={blockSignKeys} onChange={(e) => set("quantity_prescribed", clampInput(e.target.value, 1))} />
                                 {unit && <span className="input-group-text fs-12">{unit}</span>}
                             </div>
                         </Field>

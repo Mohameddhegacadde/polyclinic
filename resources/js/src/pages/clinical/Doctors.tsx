@@ -9,7 +9,9 @@ import { usePermission } from "../../hooks/usePermission";
 import { doctorsAdminApi } from "../../services/clinical";
 import { DoctorProfile, DoctorSchedule } from "../../types/clinical";
 import { errorMessage, fieldErrors } from "../../utils/apiError";
+import { blockSignKeys, clampInput } from "../../utils/numeric";
 import { formatMoney } from "../../utils/format";
+import TimePicker from "../../components/ui/TimePicker";
 
 /** ISO weekdays, as the API stores them (1 = Monday). */
 const WEEKDAYS = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -236,12 +238,12 @@ const DoctorFormModal = ({ doctor, onClose }: { doctor: DoctorProfile | "new" | 
                     </div>
                     <div className="col-md-6">
                         <Field label="License number" error={errors.license_number} htmlFor="df-lic">
-                            <input id="df-lic" maxLength={80} className={`form-control${invalid(errors.license_number)}`} value={form.license_number} onChange={(e) => set("license_number", e.target.value)} />
+                            <input id="df-lic" placeholder="e.g. MD-12345" maxLength={80} className={`form-control${invalid(errors.license_number)}`} value={form.license_number} onChange={(e) => set("license_number", e.target.value)} />
                         </Field>
                     </div>
                     <div className="col-md-6">
                         <Field label="Consultation fee" required error={errors.consultation_fee} htmlFor="df-fee">
-                            <input id="df-fee" type="number" min="0" step="0.01" className={`form-control${invalid(errors.consultation_fee)}`} value={form.consultation_fee} onChange={(e) => set("consultation_fee", e.target.value)} />
+                            <input id="df-fee" placeholder="e.g. 10.00" type="number" min="0" step="0.01" className={`form-control${invalid(errors.consultation_fee)}`} value={form.consultation_fee} onKeyDown={blockSignKeys} onChange={(e) => set("consultation_fee", clampInput(e.target.value))} />
                         </Field>
                     </div>
                     <div className="col-md-6 d-flex align-items-center">
@@ -324,9 +326,9 @@ const ScheduleModal = ({ doctor, onClose }: { doctor: DoctorProfile | null; onCl
                                     </option>
                                 ))}
                             </select>
-                            <input type="time" className={`form-control${r.end_time && r.end_time <= r.start_time ? " is-invalid" : ""}`} value={r.start_time} onChange={(e) => setRow(i, { start_time: e.target.value })} aria-label="Start time" />
+                            <TimePicker placeholder="Start time" invalid={!!r.end_time && r.end_time <= r.start_time} value={r.start_time} onChange={(v) => setRow(i, { start_time: v })} aria-label="Start time" />
                             <span className="text-muted">to</span>
-                            <input type="time" className={`form-control${r.end_time && r.end_time <= r.start_time ? " is-invalid" : ""}`} value={r.end_time} onChange={(e) => setRow(i, { end_time: e.target.value })} aria-label="End time" />
+                            <TimePicker placeholder="End time" invalid={!!r.end_time && r.end_time <= r.start_time} value={r.end_time} onChange={(v) => setRow(i, { end_time: v })} aria-label="End time" />
                             <button type="button" className="btn btn-white text-danger" onClick={() => setRows((rs) => rs.filter((_, idx) => idx !== i))} aria-label="Remove row">
                                 <i className="icon-trash-2" />
                             </button>

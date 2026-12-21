@@ -115,8 +115,9 @@ export const useLogin = () => {
                 queryClient
             );
         },
+        // No toast: the login form shows the error on the inputs.
         onError: (error) => {
-            handleAuthError(error, dispatch);
+            dispatch(setError(getErrorMessage(error)));
         },
     });
 };

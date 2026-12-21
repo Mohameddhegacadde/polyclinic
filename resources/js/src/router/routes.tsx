@@ -1,6 +1,7 @@
 import React, { lazy } from "react";
 import { Navigate } from "react-router-dom";
 import Login from "../pages/Login";
+import HomeRedirect from "../components/HomeRedirect";
 
 const Dashboard = lazy(() => import("../pages/Dashboard"));
 const ActivityLogs = lazy(() => import("../pages/logs/ActivityLogs"));
@@ -15,6 +16,23 @@ const ConsultationList = lazy(() => import("../pages/clinical/ConsultationList")
 const ConsultationWorkspace = lazy(() => import("../pages/clinical/ConsultationWorkspace"));
 const PrescriptionList = lazy(() => import("../pages/clinical/PrescriptionList"));
 const Doctors = lazy(() => import("../pages/clinical/Doctors"));
+const PrescriptionQueue = lazy(() => import("../pages/pharmacy/PrescriptionQueue"));
+const DispensePrescription = lazy(() => import("../pages/pharmacy/DispensePrescription"));
+const Medicines = lazy(() => import("../pages/pharmacy/Medicines"));
+const Inventory = lazy(() => import("../pages/pharmacy/Inventory"));
+const StockMovements = lazy(() => import("../pages/pharmacy/StockMovements"));
+const Suppliers = lazy(() => import("../pages/pharmacy/Suppliers"));
+const CategoriesUnits = lazy(() => import("../pages/pharmacy/CategoriesUnits"));
+const Purchases = lazy(() => import("../pages/pharmacy/Purchases"));
+const PharmacySales = lazy(() => import("../pages/pharmacy/PharmacySales"));
+const Users = lazy(() => import("../pages/admin/Users"));
+const Roles = lazy(() => import("../pages/admin/Roles"));
+const Settings = lazy(() => import("../pages/admin/Settings"));
+const Trash = lazy(() => import("../pages/admin/Trash"));
+const Invoices = lazy(() => import("../pages/finance/Invoices"));
+const Payments = lazy(() => import("../pages/finance/Payments"));
+const Expenses = lazy(() => import("../pages/finance/Expenses"));
+const Reports = lazy(() => import("../pages/finance/Reports"));
 const LockScreen = lazy(() => import("../pages/LockScreen"));
 const NotFound = lazy(() => import("../pages/NotFound"));
 const Unauthorized = lazy(() => import("../pages/Unauthorized"));
@@ -35,7 +53,7 @@ export const publicRoutes: RouteConfig[] = [
 ];
 
 export const protectedRoutes: RouteConfig[] = [
-    { path: "/", element: <Navigate to="/dashboard" replace />, layout: "default" },
+    { path: "/", element: <HomeRedirect />, layout: "default" },
     { path: "/dashboard", element: <Dashboard />, layout: "default", title: "Dashboard", permissions: ["view dashboard"] },
     { path: "/patients", element: <PatientList />, layout: "default", title: "Patients", permissions: ["view patients"] },
     { path: "/patients/:id", element: <PatientProfile />, layout: "default", title: "Patient", permissions: ["view patients"] },
@@ -48,6 +66,23 @@ export const protectedRoutes: RouteConfig[] = [
     { path: "/consultations/:id", element: <ConsultationWorkspace />, layout: "default", title: "Consultation", permissions: ["view consultations"] },
     { path: "/prescriptions", element: <PrescriptionList />, layout: "default", title: "Prescriptions", permissions: ["view prescriptions"] },
     { path: "/doctors", element: <Doctors />, layout: "default", title: "Doctors", permissions: ["view doctors"] },
+    { path: "/pharmacy/queue", element: <PrescriptionQueue />, layout: "default", title: "Prescription Queue", permissions: ["dispense prescriptions"] },
+    { path: "/pharmacy/queue/:id", element: <DispensePrescription />, layout: "default", title: "Dispense", permissions: ["dispense prescriptions"] },
+    { path: "/medicines", element: <Medicines />, layout: "default", title: "Medicines", permissions: ["view medicines"] },
+    { path: "/inventory", element: <Inventory />, layout: "default", title: "Inventory", permissions: ["view inventory"] },
+    { path: "/stock-movements", element: <StockMovements />, layout: "default", title: "Stock Movements", permissions: ["view inventory"] },
+    { path: "/medicine-setup", element: <CategoriesUnits />, layout: "default", title: "Categories & Units", permissions: ["manage medicines"] },
+    { path: "/users", element: <Users />, layout: "default", title: "Users", permissions: ["view users"] },
+    { path: "/roles", element: <Roles />, layout: "default", title: "Roles & Permissions", permissions: ["view roles"] },
+    { path: "/settings", element: <Settings />, layout: "default", title: "Settings", permissions: ["manage settings"] },
+    { path: "/trash", element: <Trash />, layout: "default", title: "Trash", permissions: ["view trash items"] },
+    { path: "/invoices", element: <Invoices />, layout: "default", title: "Invoices", permissions: ["view invoices"] },
+    { path: "/payments", element: <Payments />, layout: "default", title: "Payments", permissions: ["record payments", "view invoices"] },
+    { path: "/expenses", element: <Expenses />, layout: "default", title: "Expenses", permissions: ["view expenses"] },
+    { path: "/reports", element: <Reports />, layout: "default", title: "Financial Reports", permissions: ["view reports"] },
+    { path: "/suppliers", element: <Suppliers />, layout: "default", title: "Suppliers", permissions: ["manage suppliers"] },
+    { path: "/purchases", element: <Purchases />, layout: "default", title: "Purchases", permissions: ["manage purchases"] },
+    { path: "/pharmacy-sales", element: <PharmacySales />, layout: "default", title: "Pharmacy Sales", permissions: ["manage pharmacy sales"] },
     { path: "/logs", element: <ActivityLogs />, layout: "default", title: "Activity Logs", permissions: ["view logs"] },
     { path: "/unauthorized", element: <Unauthorized />, layout: "default", title: "Unauthorized" },
     { path: "*", element: <NotFound />, layout: "default", title: "Not Found" },

@@ -9,6 +9,7 @@ import { formatDate, localDate } from "../../utils/format";
 import Field, { invalid } from "../reception/Field";
 import Modal from "../ui/Modal";
 import { ALLERGY_TYPES, CONDITION_TYPES, SEVERITY, SeverityBadge } from "./labels";
+import DatePicker from "../ui/DatePicker";
 
 interface Props {
     patientId: number;
@@ -200,7 +201,7 @@ const AllergyModal = ({ patientId, state, onClose, onSaved }: { patientId: numbe
                     </div>
                     <div className="col-sm-7">
                         <Field label="Allergic to" required error={errors.allergen} htmlFor="al-allergen" hint={form.allergy_type === "drug" ? "Use the medicine's generic name (e.g. Amoxicillin) so prescribing can warn." : undefined}>
-                            <input id="al-allergen" className={`form-control${invalid(errors.allergen)}`} maxLength={150} value={form.allergen} onChange={(e) => set("allergen", e.target.value)} />
+                            <input id="al-allergen" placeholder="e.g. Penicillin, peanuts, latex" className={`form-control${invalid(errors.allergen)}`} maxLength={150} value={form.allergen} onChange={(e) => set("allergen", e.target.value)} />
                         </Field>
                     </div>
                     <div className="col-sm-5">
@@ -216,7 +217,7 @@ const AllergyModal = ({ patientId, state, onClose, onSaved }: { patientId: numbe
                     </div>
                     <div className="col-sm-7">
                         <Field label="Noted on" error={errors.noted_on} htmlFor="al-noted">
-                            <input id="al-noted" type="date" max={localDate()} className={`form-control${invalid(errors.noted_on)}`} value={form.noted_on ?? ""} onChange={(e) => set("noted_on", e.target.value)} />
+                            <DatePicker id="al-noted" max={localDate()} placeholder="When was it noted?" clearable invalid={!!errors.noted_on} value={form.noted_on ?? ""} onChange={(v) => set("noted_on", v)} />
                         </Field>
                     </div>
                 </div>
@@ -314,12 +315,12 @@ const ConditionModal = ({ patientId, state, onClose, onSaved }: { patientId: num
                     </div>
                     <div className="col-sm-6">
                         <Field label="Since" error={errors.onset_date} htmlFor="co-onset">
-                            <input id="co-onset" type="date" max={localDate()} className={`form-control${invalid(errors.onset_date)}`} value={form.onset_date ?? ""} onChange={(e) => set("onset_date", e.target.value)} />
+                            <DatePicker id="co-onset" max={localDate()} placeholder="When did it start?" clearable invalid={!!errors.onset_date} value={form.onset_date ?? ""} onChange={(v) => set("onset_date", v)} />
                         </Field>
                     </div>
                     <div className="col-sm-6">
                         <Field label="Notes" error={errors.notes} htmlFor="co-notes">
-                            <input id="co-notes" maxLength={255} className={`form-control${invalid(errors.notes)}`} value={form.notes ?? ""} onChange={(e) => set("notes", e.target.value)} />
+                            <input id="co-notes" placeholder="Extra details (optional)" maxLength={255} className={`form-control${invalid(errors.notes)}`} value={form.notes ?? ""} onChange={(e) => set("notes", e.target.value)} />
                         </Field>
                     </div>
                 </div>

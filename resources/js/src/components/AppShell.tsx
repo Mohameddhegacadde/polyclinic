@@ -13,20 +13,18 @@ const COLLAPSE_KEY = "pc.sidebar.collapsed";
 
 /**
  * Main authenticated layout (DreamPOS structure). Replaces the template's jQuery
- * script.js: collapse (`body.mini-sidebar`), hover expand (`body.expand-menu`) and
+ * script.js: collapse (`body.mini-sidebar`; icon-only, names show as hover tooltips) and
  * the mobile slide-in menu (`.main-wrapper.slide-nav`) are React state.
  */
 const AppShell: React.FC<AppShellProps> = ({ children, title = "" }) => {
     const location = useLocation();
     const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === "1");
-    const [hovering, setHovering] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
 
     useEffect(() => {
         document.body.classList.toggle("mini-sidebar", collapsed);
-        document.body.classList.toggle("expand-menu", collapsed && hovering);
         localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0");
-    }, [collapsed, hovering]);
+    }, [collapsed]);
 
     useEffect(() => {
         document.documentElement.classList.toggle("menu-opened", mobileOpen);
@@ -58,7 +56,7 @@ const AppShell: React.FC<AppShellProps> = ({ children, title = "" }) => {
                 <Sidebar
                     onToggleCollapse={() => setCollapsed((c) => !c)}
                     onCloseMobile={() => setMobileOpen(false)}
-                    onHoverChange={setHovering}
+                    collapsed={collapsed}
                 />
                 <div className="page-wrapper">
                     <div className="content">{children}</div>

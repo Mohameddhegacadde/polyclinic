@@ -23,7 +23,7 @@ const PrivateRoute: React.FC<PrivateRouteProps> = ({
     const { isAuthenticated, isLocked } = useSelector(
         (state: IRootState) => state.auth
     );
-    const { hasAllPermissions } = usePermission();
+    const { hasAnyPermission } = usePermission();
 
     const { isLoading: isUserLoading } = useCurrentUser(
         !!storageUtil.getToken()
@@ -61,8 +61,9 @@ const PrivateRoute: React.FC<PrivateRouteProps> = ({
         return <Navigate to="/auth/lock-screen" replace />;
     }
 
-    if (permissions && permissions.length > 0 && !hasAllPermissions(permissions)) {
-        return <Navigate to="/unauthorized" replace />;
+    if (permissions && permissions.length > 0 && !hasAnyPermission(permissions)) {
+        // Landing on a page you cannot open (e.g. the dashboard) sends you to your own first page.
+        return <Navigate to={location.pathname === "/dashboard" ? "/" : "/unauthorized"} replace />;
     }
 
     return <>{children}</>;

@@ -127,7 +127,7 @@ const CheckInModal = ({ open, patient, onClose, onDone }: CheckInModalProps) => 
                 </Field>
 
                 <Field label="Notes" error={errors.notes} className="mb-0" htmlFor="ci-notes">
-                    <input id="ci-notes" maxLength={1000} className={`form-control${invalid(errors.notes)}`} value={notes} onChange={(e) => setNotes(e.target.value)} />
+                    <input id="ci-notes" placeholder="Reception notes (optional)" maxLength={1000} className={`form-control${invalid(errors.notes)}`} value={notes} onChange={(e) => setNotes(e.target.value)} />
                 </Field>
             </form>
         </Modal>

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PrescriptionItem extends Model
 {
@@ -21,5 +22,10 @@ class PrescriptionItem extends Model
     public function medicine(): BelongsTo
     {
         return $this->belongsTo(Medicine::class)->withTrashed();
+    }
+
+    public function dispensingItems(): HasMany
+    {
+        return $this->hasMany(DispensingItem::class);
     }
 }

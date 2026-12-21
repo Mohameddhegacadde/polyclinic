@@ -28,6 +28,11 @@ class Medicine extends Model
         return $this->belongsTo(MedicineUnit::class, 'unit_id')->withTrashed();
     }
 
+    public function category(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(MedicineCategory::class, 'category_id')->withTrashed();
+    }
+
     public function batches(): HasMany
     {
         return $this->hasMany(MedicineBatch::class);

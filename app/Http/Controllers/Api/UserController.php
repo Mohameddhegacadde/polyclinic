@@ -42,6 +42,53 @@ class UserController extends BaseController
         ]
     ];
 
+    /** Filtered list: ?q= name/email, ?role= role name, ?status=, ?per_page= */
+    public function index(Request $request)
+    {
+        $query = $this->model::query()->with('roles:id,name');
+        if ($q = trim((string) $request->input('q'))) {
+            $query->where(fn ($w) => $w->where('name', 'like', "%{$q}%")->orWhere('email', 'like', "%{$q}%")->orWhere('phone', 'like', "%{$q}%"));
+        }
+        if ($role = $request->input('role')) {
+            $query->whereHas('roles', fn ($r) => $r->where('name', $role));
+        }
+        if ($status = $request->input('status')) {
+            $query->where('status', $status);
+        }
+        $query->orderBy('name');
+
+        return $this->paginateResponse($query, $request);
+    }
+
+    /** A user cannot remove themselves, and the last active admin cannot be removed. */
+    private function guardRemoval(User $user): ?\Illuminate\Http\JsonResponse
+    {
+        if ($user->id === auth()->id()) {
+            return $this->errorResponse('You cannot delete or deactivate your own account.', [], 422);
+        }
+        if ($user->hasRole('admin') && User::role('admin')->where('status', 'active')->where('id', '!=', $user->id)->doesntExist()) {
+            return $this->errorResponse('This is the last active administrator and cannot be removed.', [], 422);
+        }
+
+        return null;
+    }
+
+    public function destroy($id)
+    {
+        $user = User::find($id);
+        if (! $user) {
+            return $this->notFoundResponse();
+        }
+        if ($blocked = $this->guardRemoval($user)) {
+            return $blocked;
+        }
+        $user->tokens()->delete();
+        $user->delete();
+        $this->logActivity('User was deleted', $user, [], 'deleted');
+
+        return $this->noContentResponse('User deleted successfully');
+    }
+
     /**
      * Override store method to handle role assignment
      */
@@ -92,6 +139,13 @@ class UserController extends BaseController
         }
 
         $validated = $request->validate($rules);
+
+        if (($validated['status'] ?? null) === 'inactive' && ($blocked = $this->guardRemoval($user))) {
+            return $blocked;
+        }
+        if (isset($validated['role_id']) && $user->id === auth()->id()) {
+            return $this->errorResponse('You cannot change your own role.', [], 422);
+        }
 
         // Hash password if provided
         if (isset($validated['password'])) {

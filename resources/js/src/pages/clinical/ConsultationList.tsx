@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { ConsultationStatusBadge } from "../../components/clinical/labels";
 import DoctorSelect from "../../components/reception/DoctorSelect";
 import DataTable, { Column } from "../../components/ui/DataTable";
+import DateRangePicker from "../../components/ui/DateRangePicker";
 import PageHeader from "../../components/ui/PageHeader";
 import Pagination from "../../components/ui/Pagination";
 import { useDebounce } from "../../hooks/useDebounce";
@@ -12,6 +13,7 @@ import { consultationsApi } from "../../services/clinical";
 import { ConsultationSummary } from "../../types/clinical";
 import { errorMessage } from "../../utils/apiError";
 import { addDays, formatDateTime, localDate } from "../../utils/format";
+import RowActions from "../../components/ui/RowActions";
 
 const ConsultationList = () => {
     const navigate = useNavigate();
@@ -64,6 +66,12 @@ const ConsultationList = () => {
         },
         { key: "rx", header: "Medicines", className: "text-center", render: (c) => c.prescription_items_count || <span className="text-muted">—</span> },
         { key: "status", header: "Status", render: (c) => <ConsultationStatusBadge status={c.status} /> },
+        {
+            key: "actions",
+            header: "Actions",
+            className: "text-end",
+            render: (c) => <RowActions actions={[{ label: "Open consultation", icon: "icon-eye", onClick: () => navigate(`/consultations/${c.id}`) }]} />,
+        },
     ];
 
     return (
@@ -90,13 +98,9 @@ const ConsultationList = () => {
                                 <input type="search" className="form-control" placeholder="Patient, patient no. or visit no." value={search} onChange={(e) => reset(setSearch)(e.target.value)} />
                             </div>
                         </div>
-                        <div className="col-xl-2 col-md-3 col-6">
-                            <label className="form-label fs-13 mb-1">From</label>
-                            <input type="date" className="form-control" value={dateFrom} max={dateTo || undefined} onChange={(e) => reset(setDateFrom)(e.target.value)} />
-                        </div>
-                        <div className="col-xl-2 col-md-3 col-6">
-                            <label className="form-label fs-13 mb-1">To</label>
-                            <input type="date" className="form-control" value={dateTo} min={dateFrom || undefined} onChange={(e) => reset(setDateTo)(e.target.value)} />
+                        <div className="col-xl-4 col-md-6">
+                            <label className="form-label fs-13 mb-1">Date range</label>
+                            <DateRangePicker from={dateFrom} to={dateTo} max={localDate()} onChange={(a, b) => { reset(setDateFrom)(a); reset(setDateTo)(b); }} />
                         </div>
                         <div className="col-xl-2 col-md-4 col-6">
                             <label className="form-label fs-13 mb-1">Status</label>

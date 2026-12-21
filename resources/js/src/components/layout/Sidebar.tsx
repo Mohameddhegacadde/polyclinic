@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { MouseEvent, useState } from "react";
+import { createPortal } from "react-dom";
 import { NavLink, useLocation } from "react-router-dom";
 import { usePermission } from "../../hooks/usePermission";
 import { cleanEmptySections, filterMenuByPermissions, sidebarMenu } from "../../lib/sidebar";
@@ -8,14 +9,24 @@ import Logo from "../ui/Logo";
 interface SidebarProps {
     onToggleCollapse: () => void;
     onCloseMobile: () => void;
-    onHoverChange: (hovering: boolean) => void;
+    collapsed: boolean;
 }
 
 /** DreamPOS sidebar markup, rendered from lib/sidebar.ts and filtered by permission. */
-const Sidebar = ({ onToggleCollapse, onCloseMobile, onHoverChange }: SidebarProps) => {
+const Sidebar = ({ onToggleCollapse, onCloseMobile, collapsed }: SidebarProps) => {
     const { hasAnyPermission } = usePermission();
     const location = useLocation();
     const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
+    const [tip, setTip] = useState<{ text: string; top: number; left: number } | null>(null);
+
+    // Collapsed sidebar: show the item name in a floating tooltip on hover (the sidebar never expands).
+    const showTip = (e: MouseEvent<HTMLElement>) => {
+        if (!collapsed) return;
+        const el = (e.target as HTMLElement).closest<HTMLElement>("[data-tip]");
+        if (!el) return setTip(null);
+        const r = el.getBoundingClientRect();
+        setTip({ text: el.dataset.tip || "", top: r.top + r.height / 2, left: r.right + 12 });
+    };
 
     const items = cleanEmptySections(filterMenuByPermissions(sidebarMenu, hasAnyPermission));
 
@@ -37,14 +48,14 @@ const Sidebar = ({ onToggleCollapse, onCloseMobile, onHoverChange }: SidebarProp
 
         if (item.soon || !item.path) {
             return (
-                <a className="pc-disabled" aria-disabled="true" title="Coming soon">
+                <a className="pc-disabled" aria-disabled="true" data-tip={`${item.title} · Coming soon`}>
                     {content}
                 </a>
             );
         }
 
         return (
-            <NavLink to={item.path} onClick={onCloseMobile} className={({ isActive }) => (isActive ? "active" : "")}>
+            <NavLink to={item.path} data-tip={item.title} onClick={onCloseMobile} className={({ isActive }) => (isActive ? "active" : "")}>
                 {content}
             </NavLink>
         );
@@ -54,8 +65,8 @@ const Sidebar = ({ onToggleCollapse, onCloseMobile, onHoverChange }: SidebarProp
         <div
             className="sidebar"
             id="sidebar"
-            onMouseEnter={() => onHoverChange(true)}
-            onMouseLeave={() => onHoverChange(false)}
+            onMouseOver={showTip}
+            onMouseLeave={() => setTip(null)}
         >
             <div className="sidebar-logo">
                 <div>
@@ -69,7 +80,7 @@ const Sidebar = ({ onToggleCollapse, onCloseMobile, onHoverChange }: SidebarProp
                 </button>
             </div>
 
-            <div className="sidebar-inner" style={{ overflowY: "auto" }}>
+            <div className="sidebar-inner pc-scroll" style={{ overflowY: "auto" }} onScroll={() => setTip(null)}>
                 <div id="sidebar-menu" className="sidebar-menu">
                     <ul role="menu" aria-label="Main navigation menu">
                         {items.map((item) => {
@@ -87,6 +98,7 @@ const Sidebar = ({ onToggleCollapse, onCloseMobile, onHoverChange }: SidebarProp
                                     <li key={item.title} className="submenu">
                                         <a
                                             href="#"
+                                            data-tip={item.title}
                                             className={`${open ? "subdrop" : ""} ${isChildActive(item) ? "active" : ""}`}
                                             onClick={(e) => {
                                                 e.preventDefault();
@@ -115,6 +127,15 @@ const Sidebar = ({ onToggleCollapse, onCloseMobile, onHoverChange }: SidebarProp
                     </ul>
                 </div>
             </div>
+
+            {collapsed &&
+                tip &&
+                createPortal(
+                    <div className="pc-side-tip" role="tooltip" style={{ top: tip.top, left: tip.left }}>
+                        {tip.text}
+                    </div>,
+                    document.body
+                )}
         </div>
     );
 };

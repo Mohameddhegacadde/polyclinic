@@ -14,13 +14,13 @@ const LockScreen = () => {
     const [password, setPassword] = useState("");
 
     if (!isAuthenticated) return <Navigate to="/auth/login" replace />;
-    if (!isLocked) return <Navigate to="/dashboard" replace />;
+    if (!isLocked) return <Navigate to="/" replace />;
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
         try {
             await unlock.mutateAsync(password);
-            navigate("/dashboard", { replace: true });
+            navigate("/", { replace: true });
         } catch {
             /* toast shown by useUnlock */
         }
@@ -33,7 +33,7 @@ const LockScreen = () => {
                     <label className="form-label" htmlFor="unlock-password">
                         Password
                     </label>
-                    <input id="unlock-password" type="password" className="form-control" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus required />
+                    <input id="unlock-password" placeholder="Enter your password" type="password" className="form-control" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus required />
                 </div>
                 <button type="submit" className="btn btn-primary-gradient w-100 mb-3" disabled={unlock.isPending || !password}>
                     {unlock.isPending ? "Unlocking..." : "Unlock"}
