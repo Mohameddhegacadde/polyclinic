@@ -1,4 +1,3 @@
-import { blockSignKeys, clampInput } from "../../utils/numeric";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -26,6 +25,25 @@ const FIELDS: { key: Key; label: string; unit: string; step: string; min: number
     { key: "height_cm", label: "Height", unit: "cm", step: "0.1", min: 20, max: 250 },
 ];
 
+/** Keeps digits and one decimal point; whole-number fields drop the decimal part. */
+const digitsOnly = (raw: string, step: string) => {
+    let s = raw.replace(/[^0-9.]/g, "");
+    const dot = s.indexOf(".");
+    if (dot >= 0) s = s.slice(0, dot + 1) + s.slice(dot + 1).replace(/\./g, "");
+    if (step === "1") s = s.replace(/\..*$/, "");
+    else if (dot >= 0) s = s.slice(0, dot + 2);
+    return s.slice(0, 6);
+};
+
+/** Range message for one field, or "" when the value is fine or empty. */
+const rangeError = (f: (typeof FIELDS)[number], value?: string) => {
+    if (!value || value.trim() === "") return "";
+    const n = Number(value);
+    if (Number.isNaN(n)) return `Enter a number for ${f.label.toLowerCase()}.`;
+    if (n < f.min || n > f.max) return `${f.label} must be between ${f.min} and ${f.max} ${f.unit}.`;
+    return "";
+};
+
 const VitalsModal = ({ visit, onClose }: VitalsModalProps) => {
     const queryClient = useQueryClient();
     const [values, setValues] = useState<Record<string, string>>({});
@@ -51,6 +69,21 @@ const VitalsModal = ({ visit, onClose }: VitalsModalProps) => {
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
+        const errs: Record<string, string> = {};
+        FIELDS.forEach((f) => {
+            const msg = rangeError(f, values[f.key]);
+            if (msg) errs[f.key] = msg;
+        });
+        if (!!values.systolic_bp?.trim() !== !!values.diastolic_bp?.trim()) {
+            errs[values.systolic_bp?.trim() ? "diastolic_bp" : "systolic_bp"] = "Enter both blood pressure numbers.";
+        }
+        if (!errs.systolic_bp && !errs.diastolic_bp && values.systolic_bp && values.diastolic_bp && Number(values.diastolic_bp) >= Number(values.systolic_bp)) {
+            errs.diastolic_bp = "Diastolic must be lower than systolic.";
+        }
+        if (Object.keys(errs).length) {
+            setErrors(errs);
+            return;
+        }
         const input = Object.fromEntries(Object.entries(values).filter(([, v]) => v.trim() !== "")) as VitalsInput;
         if (Object.keys(input).filter((k) => k !== "notes").length === 0) {
             setErrors({ temperature_c: "Enter at least one measurement." });
@@ -95,16 +128,17 @@ const VitalsModal = ({ visit, onClose }: VitalsModalProps) => {
                                     <div className="input-group">
                                         <input
                                             id={`vs-${f.key}`}
-                                            type="number"
-                                            inputMode="decimal"
-                                            step={f.step}
-                                            min={f.min}
-                                            max={f.max}
+                                            type="text"
+                                            inputMode={f.step === "1" ? "numeric" : "decimal"}
+                                            autoComplete="off"
                                             className={`form-control${invalid(errors[f.key])}`}
-                                            placeholder={`Enter ${f.label.toLowerCase()}`}
+                                            placeholder={`${f.min}–${f.max}`}
                                             value={values[f.key] ?? ""}
-                                            onKeyDown={blockSignKeys}
-                                            onChange={(e) => set(f.key, clampInput(e.target.value, f.min ?? 0))}
+                                            onChange={(e) => set(f.key, digitsOnly(e.target.value, f.step))}
+                                            onBlur={() => {
+                                                const msg = rangeError(f, values[f.key]);
+                                                if (msg) setErrors((er) => ({ ...er, [f.key]: msg }));
+                                            }}
                                         />
                                         <span className="input-group-text fs-12">{f.unit}</span>
                                     </div>

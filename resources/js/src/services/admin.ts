@@ -14,7 +14,7 @@ export interface AdminUser {
     name: string;
     email: string;
     phone: string | null;
-    address: string | null;
+    profile_image: string | null;
     status: "active" | "inactive";
     created_at: string;
     roles: { id: number; name: string }[];
@@ -44,7 +44,6 @@ export interface UserInput {
     name: string;
     email: string;
     phone?: string;
-    address?: string;
     status?: string;
     role_id: number | "";
     password?: string;
@@ -58,6 +57,13 @@ export const usersAdminApi = {
     create: async (body: UserInput) => unwrap<AdminUser>(await axiosInstance.post("/users", body)),
     update: async (id: number, body: Partial<UserInput>) => unwrap<AdminUser>(await axiosInstance.patch(`/users/${id}`, body)),
     remove: async (id: number) => axiosInstance.delete(`/users/${id}`),
+    uploadImage: async (id: number, file: File) => {
+        const form = new FormData();
+        form.append("image", file);
+        return unwrap<AdminUser>(await axiosInstance.post(`/users/${id}/image`, form, { headers: { "Content-Type": "multipart/form-data" } }));
+    },
+    resetPassword: async (id: number, password: string, password_confirmation: string) => axiosInstance.post(`/users/${id}/reset-password`, { password, password_confirmation }),
+    removeImage: async (id: number) => unwrap<AdminUser>(await axiosInstance.delete(`/users/${id}/image`)),
 };
 
 export const rolesAdminApi = {

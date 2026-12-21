@@ -23,6 +23,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/{id}', [UserController::class, 'show'])->middleware('permission:view users');
     Route::patch('/{id}', [UserController::class, 'update'])->middleware('permission:edit users');
     Route::delete('/{id}', [UserController::class, 'destroy'])->middleware('permission:delete users');
+    Route::post('/{id}/reset-password', [UserController::class, 'resetPassword'])->middleware('permission:edit users')->whereNumber('id');
+    Route::post('/{id}/image', [UserController::class, 'uploadImage'])->middleware('permission:create users|edit users')->whereNumber('id');
+    Route::delete('/{id}/image', [UserController::class, 'removeImage'])->middleware('permission:edit users')->whereNumber('id');
 
     // Bulk operations
     Route::delete('/bulk/delete', [UserController::class, 'bulkDelete'])->middleware('permission:delete users');

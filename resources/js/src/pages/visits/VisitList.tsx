@@ -15,6 +15,7 @@ import { visitsApi } from "../../services/reception";
 import { Visit } from "../../types/reception";
 import { errorMessage } from "../../utils/apiError";
 import { formatDateTime, localDate } from "../../utils/format";
+import SearchSelect from "../../components/ui/SearchSelect";
 
 const VisitList = () => {
     const navigate = useNavigate();
@@ -101,24 +102,24 @@ const VisitList = () => {
                         </div>
                         <div className="col-xl-2 col-md-4 col-6">
                             <label className="form-label fs-13 mb-1">Status</label>
-                            <select className="form-select" value={status} onChange={(e) => reset(setStatus)(e.target.value)}>
+                            <SearchSelect className="form-select" value={status} onChange={(e) => reset(setStatus)(e.target.value)}>
                                 <option value="">All statuses</option>
                                 {VISIT_STATUS_OPTIONS.map((o) => (
                                     <option key={o.value} value={o.value}>
                                         {o.label}
                                     </option>
                                 ))}
-                            </select>
+                            </SearchSelect>
                         </div>
                         <div className="col-xl-1 col-md-4 col-6">
                             <label className="form-label fs-13 mb-1">Type</label>
-                            <select className="form-select" value={visitType} onChange={(e) => reset(setVisitType)(e.target.value)}>
+                            <SearchSelect className="form-select" value={visitType} onChange={(e) => reset(setVisitType)(e.target.value)}>
                                 <option value="">All</option>
                                 <option value="walk_in">Walk-in</option>
                                 <option value="appointment">Appointment</option>
                                 <option value="follow_up">Follow-up</option>
                                 <option value="emergency">Emergency</option>
-                            </select>
+                            </SearchSelect>
                         </div>
                         <div className="col-xl-2 col-md-4">
                             <label className="form-label fs-13 mb-1">Doctor</label>

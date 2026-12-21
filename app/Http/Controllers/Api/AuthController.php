@@ -627,7 +627,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
-            'phone' => 'nullable|string|max:20',
+            'phone' => 'nullable|string|max:20|unique:users,phone,' . $user->id,
             'address' => 'nullable|string|max:500',
         ]);
         $user->update($validated);
@@ -641,29 +641,12 @@ class AuthController extends Controller
     {
         $user = $request->user();
         $request->validate([
-            'profile_image' => 'required|image|max:2048',
+            'profile_image' => 'required|image|mimes:jpg,jpeg,png,webp|max:10240',
         ]);
 
-        // Store directly in public/upload/profile_images directory
-        $uploadPath = 'upload/profile_images';
-        $fullPath = public_path($uploadPath);
+        $path = app(\App\Services\ProfileImageService::class)->store($user, $request->file('profile_image'));
 
-        // Create directory if it doesn't exist
-        if (!file_exists($fullPath)) {
-            mkdir($fullPath, 0755, true);
-        }
-
-        // Generate unique filename
-        $filename = $user->id . '.' . $request->file('profile_image')->getClientOriginalExtension();
-        $filePath = $uploadPath . '/' . $filename;
-
-        // Move uploaded file to public directory
-        $request->file('profile_image')->move($fullPath, $filename);
-
-        $user->profile_image = '/' . $filePath;
-        $user->save();
-
-        return response()->json(['success' => true, 'profile_image' => $user->profile_image]);
+        return response()->json(['success' => true, 'profile_image' => $path]);
     }
 
     /**
@@ -689,16 +672,17 @@ class AuthController extends Controller
      */
     public function lock(Request $request)
     {
+        // Locking your own session needs no password; when one is sent it is still checked.
         $request->validate([
-            'password' => 'required|string',
+            'password' => 'nullable|string',
         ]);
 
         $user = $request->user();
         $ip = $request->ip();
         $locationData = $this->locationService->getLocationData($ip);
 
-        // Verify password before locking
-        if (!Hash::check($request->password, $user->password)) {
+        // Verify password before locking (only when one was given)
+        if ($request->filled('password') && !Hash::check($request->password, $user->password)) {
             // Log failed lock attempt
             $this->logAuthActivity([
                 'user' => $user,

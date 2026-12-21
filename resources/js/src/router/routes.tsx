@@ -33,6 +33,8 @@ const Invoices = lazy(() => import("../pages/finance/Invoices"));
 const Payments = lazy(() => import("../pages/finance/Payments"));
 const Expenses = lazy(() => import("../pages/finance/Expenses"));
 const Reports = lazy(() => import("../pages/finance/Reports"));
+const Profile = lazy(() => import("../pages/Profile"));
+const SettingsHome = lazy(() => import("../components/layout/SettingsTabs").then((m) => ({ default: m.SettingsHome })));
 const LockScreen = lazy(() => import("../pages/LockScreen"));
 const NotFound = lazy(() => import("../pages/NotFound"));
 const Unauthorized = lazy(() => import("../pages/Unauthorized"));
@@ -72,10 +74,20 @@ export const protectedRoutes: RouteConfig[] = [
     { path: "/inventory", element: <Inventory />, layout: "default", title: "Inventory", permissions: ["view inventory"] },
     { path: "/stock-movements", element: <StockMovements />, layout: "default", title: "Stock Movements", permissions: ["view inventory"] },
     { path: "/medicine-setup", element: <CategoriesUnits />, layout: "default", title: "Categories & Units", permissions: ["manage medicines"] },
-    { path: "/users", element: <Users />, layout: "default", title: "Users", permissions: ["view users"] },
-    { path: "/roles", element: <Roles />, layout: "default", title: "Roles & Permissions", permissions: ["view roles"] },
-    { path: "/settings", element: <Settings />, layout: "default", title: "Settings", permissions: ["manage settings"] },
-    { path: "/trash", element: <Trash />, layout: "default", title: "Trash", permissions: ["view trash items"] },
+    // Settings: one menu item, each administration page is a tab (/settings opens the first allowed tab).
+    { path: "/settings", element: <SettingsHome />, layout: "default", title: "Settings" },
+    { path: "/settings/users", element: <Users />, layout: "default", title: "Settings", permissions: ["view users"] },
+    { path: "/settings/roles", element: <Roles />, layout: "default", title: "Settings", permissions: ["view roles"] },
+    { path: "/settings/logs", element: <ActivityLogs />, layout: "default", title: "Settings", permissions: ["view logs"] },
+    { path: "/settings/trash", element: <Trash />, layout: "default", title: "Settings", permissions: ["view trash items"] },
+    { path: "/settings/clinic", element: <Settings />, layout: "default", title: "Settings", permissions: ["manage settings"] },
+    { path: "/settings/email", element: <Navigate to="/settings/clinic" replace />, layout: "default" },
+    // Old addresses keep working.
+    { path: "/users", element: <Navigate to="/settings/users" replace />, layout: "default" },
+    { path: "/roles", element: <Navigate to="/settings/roles" replace />, layout: "default" },
+    { path: "/trash", element: <Navigate to="/settings/trash" replace />, layout: "default" },
+    { path: "/logs", element: <Navigate to="/settings/logs" replace />, layout: "default" },
+    { path: "/profile", element: <Profile />, layout: "default", title: "My Profile" },
     { path: "/invoices", element: <Invoices />, layout: "default", title: "Invoices", permissions: ["view invoices"] },
     { path: "/payments", element: <Payments />, layout: "default", title: "Payments", permissions: ["record payments", "view invoices"] },
     { path: "/expenses", element: <Expenses />, layout: "default", title: "Expenses", permissions: ["view expenses"] },
@@ -83,7 +95,6 @@ export const protectedRoutes: RouteConfig[] = [
     { path: "/suppliers", element: <Suppliers />, layout: "default", title: "Suppliers", permissions: ["manage suppliers"] },
     { path: "/purchases", element: <Purchases />, layout: "default", title: "Purchases", permissions: ["manage purchases"] },
     { path: "/pharmacy-sales", element: <PharmacySales />, layout: "default", title: "Pharmacy Sales", permissions: ["manage pharmacy sales"] },
-    { path: "/logs", element: <ActivityLogs />, layout: "default", title: "Activity Logs", permissions: ["view logs"] },
     { path: "/unauthorized", element: <Unauthorized />, layout: "default", title: "Unauthorized" },
     { path: "*", element: <NotFound />, layout: "default", title: "Not Found" },
 ];

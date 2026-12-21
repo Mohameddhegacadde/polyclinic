@@ -25,8 +25,11 @@ export const ROUTES: Record<string, string> = {
     other: "Other",
 };
 
-export const FREQUENCIES = ["Once daily", "Twice daily", "3 times daily", "4 times daily", "Every 8 hours", "Every 6 hours", "At night", "When needed (PRN)", "Single dose"];
-export const DURATIONS = ["1 day", "3 days", "5 days", "7 days", "10 days", "14 days", "1 month", "Ongoing"];
+export const FREQUENCIES = ["Once daily", "Twice daily", "3 times daily", "4 times daily", "Every 4 hours", "Every 6 hours", "Every 8 hours", "Every 12 hours", "In the morning", "At night", "Before meals", "After meals", "Once a week", "When needed (PRN)", "Single dose", "Immediately (STAT)"];
+export const DURATIONS = ["1 day", "2 days", "3 days", "5 days", "7 days", "10 days", "14 days", "21 days", "1 month", "2 months", "3 months", "6 months", "Ongoing"];
+
+/** Preset list for a dropdown, keeping a saved value that is not a preset (older records). */
+export const withCurrent = (presets: string[], current: string) => (current && !presets.includes(current) ? [current, ...presets] : presets);
 
 const PRESCRIPTION: Record<PrescriptionStatus, [string, string]> = {
     draft: ["Draft", "secondary"],

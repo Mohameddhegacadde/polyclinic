@@ -29,8 +29,8 @@ export const sidebarMenu: MenuItem[] = [
 
     { title: "Pharmacy", isSection: true, permissions: ["view medicines", "dispense prescriptions", "view inventory"] },
     { title: "Prescription Queue", icon: "icon-pill", path: "/pharmacy/queue", permissions: ["dispense prescriptions"] },
-    { title: "Medicines", icon: "icon-pill-bottle", path: "/medicines", permissions: ["view medicines"] },
     { title: "Categories & Units", icon: "icon-layout-grid", path: "/medicine-setup", permissions: ["manage medicines"] },
+    { title: "Medicines", icon: "icon-pill-bottle", path: "/medicines", permissions: ["view medicines"] },
     { title: "Suppliers", icon: "icon-truck", path: "/suppliers", permissions: ["manage suppliers"] },
     { title: "Purchases", icon: "icon-shopping-cart", path: "/purchases", permissions: ["manage purchases"] },
     { title: "Inventory", icon: "icon-boxes", path: "/inventory", permissions: ["view inventory"] },
@@ -43,21 +43,9 @@ export const sidebarMenu: MenuItem[] = [
     { title: "Expenses", icon: "icon-hand-coins", path: "/expenses", permissions: ["view expenses"] },
     { title: "Reports", icon: "icon-chart-column", path: "/reports", permissions: ["view reports"] },
 
-    {
-        title: "Administration",
-        isSection: true,
-        permissions: ["view users", "view roles", "manage settings", "view logs", "view trash items"],
-    },
-    { title: "Users", icon: "icon-user-cog", path: "/users", permissions: ["view users"] },
-    { title: "Roles & Permissions", icon: "icon-shield-check", path: "/roles", permissions: ["view roles"] },
-    { title: "Settings", icon: "icon-settings", path: "/settings", permissions: ["manage settings"] },
-    {
-        title: "Activity Logs",
-        icon: "icon-history",
-        path: "/logs",
-        permissions: ["view logs"],
-    },
-    { title: "Trash", icon: "icon-trash-2", path: "/trash", permissions: ["view trash items"] },
+    // Users, roles, logs, trash, clinic profile and email are tabs inside Settings.
+    { title: "Administration", isSection: true, permissions: ["view users", "view roles", "manage settings", "view logs", "view trash items"] },
+    { title: "Settings", icon: "icon-settings", path: "/settings", permissions: ["view users", "view roles", "manage settings", "view logs", "view trash items"] },
 ];
 
 export const filterMenuByPermissions = (

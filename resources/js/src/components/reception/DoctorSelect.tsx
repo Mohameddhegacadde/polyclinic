@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { doctorsApi } from "../../services/reception";
 import { DoctorOption } from "../../types/reception";
 import { invalid } from "./Field";
+import SearchSelect from "../ui/SearchSelect";
 
 interface DoctorSelectProps {
     value: number | "";
@@ -13,14 +14,14 @@ interface DoctorSelectProps {
 }
 
 export const useDoctorOptions = () =>
-    useQuery<DoctorOption[]>({ queryKey: ["doctors", "options"], queryFn: doctorsApi.options, staleTime: 5 * 60_000 });
+    useQuery<DoctorOption[]>({ queryKey: ["doctors", "options"], queryFn: doctorsApi.options, staleTime: 30_000 });
 
 /** Available doctors (active account + marked available). */
 const DoctorSelect = ({ value, onChange, error, id, placeholder = "Select a doctor", exclude }: DoctorSelectProps) => {
     const { data = [], isLoading, isError } = useDoctorOptions();
 
     return (
-        <select
+        <SearchSelect
             id={id}
             className={`form-select${invalid(error)}`}
             value={value}
@@ -36,7 +37,7 @@ const DoctorSelect = ({ value, onChange, error, id, placeholder = "Select a doct
                         {d.specialization ? ` — ${d.specialization}` : ""}
                     </option>
                 ))}
-        </select>
+        </SearchSelect>
     );
 };
 

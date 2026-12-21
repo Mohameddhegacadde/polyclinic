@@ -1,14 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { ReactNode } from "react";
-import { useSelector } from "react-redux";
 import DashboardCharts from "../components/charts/DashboardCharts";
 import EmptyState from "../components/ui/EmptyState";
 import PageHeader from "../components/ui/PageHeader";
 import PageLoader from "../components/ui/PageLoader";
 import StatCard from "../components/ui/StatCard";
 import { dashboardService } from "../services/dashboard";
-import { IRootState } from "../store";
-import { formatMoney, formatNumber, timeAgo, titleCase } from "../utils/format";
+import { formatMoney, formatNumber } from "../utils/format";
 
 const Section = ({ title, icon, children }: { title: string; icon: string; children: ReactNode }) => (
     <div className="mb-4">
@@ -23,15 +21,11 @@ const Section = ({ title, icon, children }: { title: string; icon: string; child
 const Col = ({ children }: { children: ReactNode }) => <div className="col d-flex">{children}</div>;
 
 const Dashboard = () => {
-    const user = useSelector((state: IRootState) => state.auth.user);
-    const { data, isLoading, isError, error, refetch, isFetching, dataUpdatedAt } = useQuery({
+    const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
         queryKey: ["dashboard"],
         queryFn: dashboardService.get,
         refetchInterval: 60_000, // queues change during the day
     });
-
-    const role = user?.roles?.[0]?.name;
-    const today = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
     const refreshButton = (
         <button type="button" className="btn btn-icon btn-outline-light shadow" onClick={() => refetch()} disabled={isFetching} title="Refresh" aria-label="Refresh">
@@ -67,19 +61,6 @@ const Dashboard = () => {
     return (
         <>
             <PageHeader title="Dashboard" crumbs={[]} actions={refreshButton} />
-
-            <div className="card bg-primary-gradient border-0 mb-4">
-                <div className="card-body d-flex align-items-center justify-content-between flex-wrap gap-3">
-                    <div>
-                        <h3 className="text-white mb-1">Welcome, {user?.name}</h3>
-                        <p className="text-white mb-0 opacity-75">
-                            {role ? `${titleCase(role)} · ` : ""}
-                            {today}
-                        </p>
-                    </div>
-                    <span className="text-white fs-13 opacity-75">Updated {timeAgo(new Date(dataUpdatedAt).toISOString())}</span>
-                </div>
-            </div>
 
             {d && (
                 <Section title="My Patients" icon="icon-stethoscope">

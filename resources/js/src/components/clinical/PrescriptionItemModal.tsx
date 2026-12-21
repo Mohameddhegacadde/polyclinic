@@ -2,14 +2,15 @@ import { blockSignKeys, clampInput } from "../../utils/numeric";
 import { useMutation } from "@tanstack/react-query";
 import { FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { consultationsApi, ItemInput, medicinesApi } from "../../services/clinical";
+import { consultationsApi, ItemInput } from "../../services/clinical";
 import { ConsultationDetail, MedicineOption, PrescriptionItem } from "../../types/clinical";
+import MedicineSearch from "../pharmacy/MedicineSearch";
 import { errorMessage, fieldErrors } from "../../utils/apiError";
 import { formatNumber } from "../../utils/format";
 import Field, { invalid } from "../reception/Field";
 import Modal from "../ui/Modal";
-import { DURATIONS, FREQUENCIES, medicineLabel, ROUTES, stockOf } from "./labels";
-import LookupInput from "./LookupInput";
+import { DURATIONS, FREQUENCIES, medicineLabel, ROUTES, stockOf, withCurrent } from "./labels";
+import SearchSelect from "../ui/SearchSelect";
 
 interface Props {
     consultationId: number;
@@ -142,22 +143,13 @@ const PrescriptionItemModal = ({ consultationId, open, item, onClose, onSaved }:
                             )}
                         </div>
                     ) : (
-                        <LookupInput<MedicineOption>
-                            queryKey="medicines"
-                            fetcher={medicinesApi.lookup}
-                            itemKey={(m) => m.id}
+                        <MedicineSearch
+                            id="rx-med"
                             onPick={(m) => {
                                 setMedicine(m);
                                 setErrors((e) => ({ ...e, medicine_id: "" }));
                             }}
-                            placeholder="Search by generic or brand name"
                             error={errors.medicine_id}
-                            renderItem={(m) => (
-                                <div className="d-flex justify-content-between gap-2">
-                                    <span className="text-dark">{medicineLabel(m)}</span>
-                                    <span className={`fs-12 flex-shrink-0 ${stockOf(m) > 0 ? "text-success" : "text-danger"}`}>{stockOf(m) > 0 ? `${formatNumber(stockOf(m))} in stock` : "Out of stock"}</span>
-                                </div>
-                            )}
                         />
                     )}
                 </Field>
@@ -185,41 +177,42 @@ const PrescriptionItemModal = ({ consultationId, open, item, onClose, onSaved }:
                     </div>
                     <div className="col-md-4">
                         <Field label="Route" required error={errors.route} htmlFor="rx-route">
-                            <select id="rx-route" className={`form-select${invalid(errors.route)}`} value={form.route} onChange={(e) => set("route", e.target.value)}>
+                            <SearchSelect id="rx-route" className={`form-select${invalid(errors.route)}`} value={form.route} onChange={(e) => set("route", e.target.value)}>
                                 {Object.entries(ROUTES).map(([v, l]) => (
                                     <option key={v} value={v}>
                                         {l}
                                     </option>
                                 ))}
-                            </select>
+                            </SearchSelect>
                         </Field>
                     </div>
                     <div className="col-md-4">
                         <Field label="Frequency" required error={errors.frequency} htmlFor="rx-freq">
-                            <input id="rx-freq" placeholder="e.g. Twice daily" list="rx-freq-list" className={`form-control${invalid(errors.frequency)}`} maxLength={100} value={form.frequency} onChange={(e) => set("frequency", e.target.value)} />
-                            <datalist id="rx-freq-list">
-                                {FREQUENCIES.map((f) => (
-                                    <option key={f} value={f} />
+                            <SearchSelect id="rx-freq" className={`form-select${invalid(errors.frequency)}`} value={form.frequency} onChange={(e) => set("frequency", e.target.value)}>
+                                <option value="">Select frequency…</option>
+                                {withCurrent(FREQUENCIES, form.frequency).map((f) => (
+                                    <option key={f} value={f}>
+                                        {f}
+                                    </option>
                                 ))}
-                            </datalist>
+                            </SearchSelect>
                         </Field>
                     </div>
                     <div className="col-md-4">
                         <Field label="Duration" required error={errors.duration} htmlFor="rx-dur">
-                            <input id="rx-dur" placeholder="e.g. 5 days" list="rx-dur-list" className={`form-control${invalid(errors.duration)}`} maxLength={100} value={form.duration} onChange={(e) => set("duration", e.target.value)} />
-                            <datalist id="rx-dur-list">
-                                {DURATIONS.map((d) => (
-                                    <option key={d} value={d} />
+                            <SearchSelect id="rx-dur" className={`form-select${invalid(errors.duration)}`} value={form.duration} onChange={(e) => set("duration", e.target.value)}>
+                                <option value="">Select duration…</option>
+                                {withCurrent(DURATIONS, form.duration).map((d) => (
+                                    <option key={d} value={d}>
+                                        {d}
+                                    </option>
                                 ))}
-                            </datalist>
+                            </SearchSelect>
                         </Field>
                     </div>
                     <div className="col-md-4">
                         <Field label="Quantity to dispense" required error={errors.quantity_prescribed} htmlFor="rx-qty">
-                            <div className="input-group">
                                 <input id="rx-qty" placeholder="Total quantity to dispense" type="number" min="1" step="any" inputMode="decimal" className={`form-control${invalid(errors.quantity_prescribed)}`} value={form.quantity_prescribed} onKeyDown={blockSignKeys} onChange={(e) => set("quantity_prescribed", clampInput(e.target.value, 1))} />
-                                {unit && <span className="input-group-text fs-12">{unit}</span>}
-                            </div>
                         </Field>
                     </div>
                     <div className="col-md-4">

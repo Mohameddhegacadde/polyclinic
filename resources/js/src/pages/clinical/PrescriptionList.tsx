@@ -17,6 +17,7 @@ import { Prescription } from "../../types/clinical";
 import { errorMessage, fieldErrors } from "../../utils/apiError";
 import { addDays, formatDateTime, formatNumber, localDate } from "../../utils/format";
 import RowActions from "../../components/ui/RowActions";
+import SearchSelect from "../../components/ui/SearchSelect";
 
 const PrescriptionList = () => {
     const { hasPermission } = usePermission();
@@ -100,14 +101,14 @@ const PrescriptionList = () => {
                         </div>
                         <div className="col-xl-2 col-md-4 col-6">
                             <label className="form-label fs-13 mb-1">Status</label>
-                            <select className="form-select" value={status} onChange={(e) => reset(setStatus)(e.target.value)}>
+                            <SearchSelect className="form-select" value={status} onChange={(e) => reset(setStatus)(e.target.value)}>
                                 <option value="">All statuses</option>
                                 {PRESCRIPTION_STATUS_OPTIONS.map((o) => (
                                     <option key={o.value} value={o.value}>
                                         {o.label}
                                     </option>
                                 ))}
-                            </select>
+                            </SearchSelect>
                         </div>
                         {isDoctor && (
                             <div className="col-xl-3 col-md-4 col-6">

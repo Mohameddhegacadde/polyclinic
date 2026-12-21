@@ -77,7 +77,7 @@ class InventoryController extends BaseController
     public function receive(Request $request)
     {
         $data = $request->validate([
-            'medicine_id' => 'required|integer|exists:medicines,id',
+            'medicine_id' => ['required', 'integer', \Illuminate\Validation\Rule::exists('medicines', 'id')->where('is_active', true)->whereNull('deleted_at')],
             'batch_number' => 'required|string|max:80',
             'manufacture_date' => 'nullable|date',
             'expiry_date' => 'required|date|after:today',

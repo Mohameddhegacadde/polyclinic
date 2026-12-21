@@ -24,7 +24,7 @@ class PatientController extends BaseController
         $request->validate([
             'q' => 'nullable|string|max:100',
             'status' => 'nullable|in:active,inactive',
-            'sex' => 'nullable|in:male,female,other,unknown',
+            'sex' => 'nullable|in:male,female',
             'sort_by' => ['nullable', Rule::in(self::SORTABLE)],
             'sort_direction' => 'nullable|in:asc,desc',
         ]);
@@ -166,7 +166,7 @@ class PatientController extends BaseController
     {
         return [
             'full_name' => 'required|string|min:2|max:200',
-            'sex' => 'required|in:male,female,other,unknown',
+            'sex' => 'required|in:male,female',
             'date_of_birth' => 'nullable|date|before_or_equal:today|after:1900-01-01',
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{5,30}$/'],
             'email' => 'nullable|email|max:150',

@@ -8,6 +8,7 @@ import { formatDate, localDate } from "../../utils/format";
 import Modal from "../ui/Modal";
 import Field, { invalid } from "./Field";
 import DatePicker from "../ui/DatePicker";
+import SearchSelect from "../ui/SearchSelect";
 
 interface PatientFormModalProps {
     open: boolean;
@@ -19,7 +20,7 @@ interface PatientFormModalProps {
 
 const EMPTY: PatientInput = {
     full_name: "",
-    sex: "unknown",
+    sex: null,
     date_of_birth: "",
     phone: "",
     email: "",
@@ -90,6 +91,10 @@ const PatientFormModal = ({ open, patient, onClose, onSaved }: PatientFormModalP
 
     const submit = (e: FormEvent, confirmDuplicate = false) => {
         e.preventDefault();
+        if (!form.sex) {
+            setErrors((er) => ({ ...er, sex: "Select the patient's gender." }));
+            return;
+        }
         mutation.mutate({ ...toPayload(form), ...(confirmDuplicate && { confirm_duplicate: true }) });
     };
 
@@ -163,13 +168,12 @@ const PatientFormModal = ({ open, patient, onClose, onSaved }: PatientFormModalP
                 <div className="row">
                     {text("full_name", "Full Name", { required: true, col: "col-12", max: 200, placeholder: "e.g. Hodan Ali Warsame" })}
                     <div className="col-md-4">
-                        <Field label="Sex" required error={errors.sex} htmlFor="pf-sex">
-                            <select id="pf-sex" className={`form-select${invalid(errors.sex)}`} value={form.sex} onChange={(e) => set("sex", e.target.value as PatientInput["sex"])}>
-                                <option value="female">Female</option>
+                        <Field label="Gender" required error={errors.sex} htmlFor="pf-sex">
+                            <SearchSelect id="pf-sex" className={`form-select${invalid(errors.sex)}`} value={form.sex ?? ""} onChange={(e) => set("sex", (e.target.value || null) as PatientInput["sex"])}>
+                                <option value="">Select gender</option>
                                 <option value="male">Male</option>
-                                <option value="other">Other</option>
-                                <option value="unknown">Unknown</option>
-                            </select>
+                                <option value="female">Female</option>
+                            </SearchSelect>
                         </Field>
                     </div>
                     <div className="col-md-4">
@@ -179,12 +183,12 @@ const PatientFormModal = ({ open, patient, onClose, onSaved }: PatientFormModalP
                     </div>
                     <div className="col-md-4">
                         <Field label="Blood Group" error={errors.blood_group} htmlFor="pf-blood">
-                            <select id="pf-blood" className={`form-select${invalid(errors.blood_group)}`} value={form.blood_group ?? ""} onChange={(e) => set("blood_group", e.target.value)}>
+                            <SearchSelect id="pf-blood" className={`form-select${invalid(errors.blood_group)}`} value={form.blood_group ?? ""} onChange={(e) => set("blood_group", e.target.value)}>
                                 <option value="">Unknown</option>
                                 {BLOOD_GROUPS.map((g) => (
                                     <option key={g}>{g}</option>
                                 ))}
-                            </select>
+                            </SearchSelect>
                         </Field>
                     </div>
                 </div>

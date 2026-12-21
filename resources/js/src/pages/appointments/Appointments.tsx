@@ -16,6 +16,7 @@ import { Appointment } from "../../types/reception";
 import { errorMessage, fieldErrors } from "../../utils/apiError";
 import { addDays, formatLongDate, formatTime, localDate } from "../../utils/format";
 import DatePicker from "../../components/ui/DatePicker";
+import SearchSelect from "../../components/ui/SearchSelect";
 
 type Action = "confirm" | "no-show" | "check-in";
 
@@ -245,14 +246,14 @@ const Appointments = () => {
                             <DoctorSelect value={doctorId} onChange={reset(setDoctorId)} placeholder="All doctors" />
                         </div>
                         <div className="col-lg-3 col-md-6">
-                            <select className="form-select" value={status} onChange={(e) => reset(setStatus)(e.target.value)} aria-label="Status">
+                            <SearchSelect className="form-select" value={status} onChange={(e) => reset(setStatus)(e.target.value)} aria-label="Status">
                                 <option value="">All statuses</option>
                                 {APPOINTMENT_STATUS_OPTIONS.map((o) => (
                                     <option key={o.value} value={o.value}>
                                         {o.label}
                                     </option>
                                 ))}
-                            </select>
+                            </SearchSelect>
                         </div>
                         <div className="col-lg-2 col-md-6">
                             <button

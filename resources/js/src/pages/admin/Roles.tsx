@@ -5,6 +5,7 @@ import Field, { invalid } from "../../components/reception/Field";
 import ConfirmModal from "../../components/ui/ConfirmModal";
 import Modal from "../../components/ui/Modal";
 import PageHeader from "../../components/ui/PageHeader";
+import SettingsTabs from "../../components/layout/SettingsTabs";
 import PageLoader from "../../components/ui/PageLoader";
 import { usePermission } from "../../hooks/usePermission";
 import { AdminRole, rolesAdminApi } from "../../services/admin";
@@ -40,9 +41,10 @@ const Roles = () => {
         <>
             <PageHeader
                 title="Roles & Permissions"
-                crumbs={["Administration", "Roles & Permissions"]}
+                crumbs={["Settings", "Roles & Permissions"]}
                 actions={canCreate && <button type="button" className="btn btn-primary" onClick={() => setNaming("new")}><i className="icon-circle-plus me-1" />New Role</button>}
             />
+            <SettingsTabs />
             {isLoading ? <PageLoader /> : isError ? <p className="text-danger">{errorMessage(error)}</p> : (
                 <div className="row">
                     {roles.map((r) => {

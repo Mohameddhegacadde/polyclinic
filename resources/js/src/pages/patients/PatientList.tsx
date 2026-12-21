@@ -14,6 +14,7 @@ import { errorMessage } from "../../utils/apiError";
 import { formatDate, sexLabel } from "../../utils/format";
 import ConfirmModal from "../../components/ui/ConfirmModal";
 import RowActions from "../../components/ui/RowActions";
+import SearchSelect from "../../components/ui/SearchSelect";
 
 const PatientList = () => {
     const navigate = useNavigate();
@@ -65,7 +66,7 @@ const PatientList = () => {
                 </div>
             ),
         },
-        { key: "sex", header: "Sex", render: (p) => sexLabel(p.sex) },
+        { key: "sex", header: "Gender", render: (p) => sexLabel(p.sex) },
         { key: "age", header: "Age", className: "pc-nowrap", render: (p) => (p.age ?? "—") },
         { key: "phone", header: "Phone", className: "pc-nowrap", render: (p) => p.phone ?? "—" },
         { key: "registered", header: "Registered", className: "pc-nowrap", render: (p) => formatDate(p.registered_at) },
@@ -119,21 +120,19 @@ const PatientList = () => {
                         </div>
                         <div className="col-lg-2 col-md-3 col-6">
                             <label className="form-label fs-13 mb-1">Status</label>
-                            <select className="form-select" value={status} onChange={(e) => reset(setStatus)(e.target.value)}>
+                            <SearchSelect className="form-select" value={status} onChange={(e) => reset(setStatus)(e.target.value)}>
                                 <option value="active">Active</option>
                                 <option value="inactive">Inactive</option>
                                 <option value="">All</option>
-                            </select>
+                            </SearchSelect>
                         </div>
                         <div className="col-lg-2 col-md-3 col-6">
-                            <label className="form-label fs-13 mb-1">Sex</label>
-                            <select className="form-select" value={sex} onChange={(e) => reset(setSex)(e.target.value)}>
+                            <label className="form-label fs-13 mb-1">Gender</label>
+                            <SearchSelect className="form-select" value={sex} onChange={(e) => reset(setSex)(e.target.value)}>
                                 <option value="">All</option>
-                                <option value="female">Female</option>
                                 <option value="male">Male</option>
-                                <option value="other">Other</option>
-                                <option value="unknown">Unknown</option>
-                            </select>
+                                <option value="female">Female</option>
+                            </SearchSelect>
                         </div>
                         <div className="col-lg-3 col-md-4">
                             <button

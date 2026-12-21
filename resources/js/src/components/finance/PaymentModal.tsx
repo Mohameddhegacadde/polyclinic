@@ -8,6 +8,7 @@ import { Invoice, METHOD_LABEL, Payment } from "../../types/finance";
 import { errorMessage, fieldErrors } from "../../utils/apiError";
 import { formatMoney } from "../../utils/format";
 import { blockSignKeys, clampInput } from "../../utils/numeric";
+import SearchSelect from "../ui/SearchSelect";
 
 /** Record a payment against one invoice (defaults to the full balance). */
 const PaymentModal = ({ invoice, onClose, onPaid }: { invoice: Invoice | null; onClose: () => void; onPaid?: (p: Payment) => void }) => {
@@ -63,9 +64,9 @@ const PaymentModal = ({ invoice, onClose, onPaid }: { invoice: Invoice | null; o
                         <input type="number" min={0} step="0.01" className={`form-control${invalid(errors.amount)}`} placeholder="0.00" value={amount} onKeyDown={blockSignKeys} onChange={(e) => setAmount(clampInput(e.target.value))} autoFocus />
                     </Field>
                     <Field label="Payment method" required error={errors.payment_method}>
-                        <select className="form-select" value={method} onChange={(e) => setMethod(e.target.value)}>
+                        <SearchSelect className="form-select" value={method} onChange={(e) => setMethod(e.target.value)}>
                             {Object.entries(METHOD_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                        </select>
+                        </SearchSelect>
                     </Field>
                     {method !== "cash" && (
                         <Field label="Reference" error={errors.transaction_reference} hint="Transaction or cheque number">

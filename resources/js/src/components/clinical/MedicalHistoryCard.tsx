@@ -10,6 +10,7 @@ import Field, { invalid } from "../reception/Field";
 import Modal from "../ui/Modal";
 import { ALLERGY_TYPES, CONDITION_TYPES, SEVERITY, SeverityBadge } from "./labels";
 import DatePicker from "../ui/DatePicker";
+import SearchSelect from "../ui/SearchSelect";
 
 interface Props {
     patientId: number;
@@ -190,13 +191,13 @@ const AllergyModal = ({ patientId, state, onClose, onSaved }: { patientId: numbe
                 <div className="row">
                     <div className="col-sm-5">
                         <Field label="Type" required htmlFor="al-type">
-                            <select id="al-type" className="form-select" value={form.allergy_type} onChange={(e) => set("allergy_type", e.target.value)}>
+                            <SearchSelect id="al-type" className="form-select" value={form.allergy_type} onChange={(e) => set("allergy_type", e.target.value)}>
                                 {Object.entries(ALLERGY_TYPES).map(([v, l]) => (
                                     <option key={v} value={v}>
                                         {l}
                                     </option>
                                 ))}
-                            </select>
+                            </SearchSelect>
                         </Field>
                     </div>
                     <div className="col-sm-7">
@@ -206,13 +207,13 @@ const AllergyModal = ({ patientId, state, onClose, onSaved }: { patientId: numbe
                     </div>
                     <div className="col-sm-5">
                         <Field label="Severity" required htmlFor="al-severity">
-                            <select id="al-severity" className="form-select" value={form.severity} onChange={(e) => set("severity", e.target.value)}>
+                            <SearchSelect id="al-severity" className="form-select" value={form.severity} onChange={(e) => set("severity", e.target.value)}>
                                 {Object.entries(SEVERITY).map(([v, [l]]) => (
                                     <option key={v} value={v}>
                                         {l}
                                     </option>
                                 ))}
-                            </select>
+                            </SearchSelect>
                         </Field>
                     </div>
                     <div className="col-sm-7">
@@ -296,21 +297,21 @@ const ConditionModal = ({ patientId, state, onClose, onSaved }: { patientId: num
                 <div className="row">
                     <div className="col-sm-6">
                         <Field label="Type" required htmlFor="co-type">
-                            <select id="co-type" className="form-select" value={form.condition_type} onChange={(e) => set("condition_type", e.target.value)}>
+                            <SearchSelect id="co-type" className="form-select" value={form.condition_type} onChange={(e) => set("condition_type", e.target.value)}>
                                 {Object.entries(CONDITION_TYPES).map(([v, l]) => (
                                     <option key={v} value={v}>
                                         {l}
                                     </option>
                                 ))}
-                            </select>
+                            </SearchSelect>
                         </Field>
                     </div>
                     <div className="col-sm-6">
                         <Field label="Status" required htmlFor="co-status">
-                            <select id="co-status" className="form-select" value={form.status} onChange={(e) => set("status", e.target.value)}>
+                            <SearchSelect id="co-status" className="form-select" value={form.status} onChange={(e) => set("status", e.target.value)}>
                                 <option value="active">Active</option>
                                 <option value="resolved">Resolved</option>
-                            </select>
+                            </SearchSelect>
                         </Field>
                     </div>
                     <div className="col-sm-6">

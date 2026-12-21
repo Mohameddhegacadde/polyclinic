@@ -4,7 +4,6 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import AllergyBanner from "../../components/clinical/AllergyBanner";
 import { ConsultationStatusBadge, medicineLabel, PrescriptionStatusBadge, ROUTES, stockOf } from "../../components/clinical/labels";
-import LookupInput from "../../components/clinical/LookupInput";
 import MedicalHistoryCard from "../../components/clinical/MedicalHistoryCard";
 import PrescriptionItemModal from "../../components/clinical/PrescriptionItemModal";
 import Field, { invalid } from "../../components/reception/Field";
@@ -19,6 +18,7 @@ import { ConsultationDetail, Diagnosis, PrescriptionItem } from "../../types/cli
 import { errorMessage, fieldErrors } from "../../utils/apiError";
 import { addDays, formatDate, formatDateTime, formatNumber, localDate, sexLabel } from "../../utils/format";
 import DatePicker from "../../components/ui/DatePicker";
+import SearchSelect from "../../components/ui/SearchSelect";
 
 const NOTE_FIELDS: { key: keyof NotesInput; label: string; placeholder: string }[] = [
     { key: "history_of_present_illness", label: "History of Present Illness", placeholder: "Onset, duration, symptoms, what has been tried…" },
@@ -45,6 +45,7 @@ const ConsultationWorkspace = () => {
     const queryKey = ["consultations", "detail", cid];
 
     const { data: c, isLoading, isError, error, refetch } = useQuery({ queryKey, queryFn: () => consultationsApi.get(cid) });
+    const diagnosisOptions = useQuery({ queryKey: ["diagnoses", "options"], queryFn: diagnosesApi.all, enabled: !!c?.can_edit, staleTime: 60_000 });
 
     const [notes, setNotes] = useState<Record<string, string>>({});
     const [noteErrors, setNoteErrors] = useState<Record<string, string>>({});
@@ -88,6 +89,7 @@ const ConsultationWorkspace = () => {
         mutationFn: (name: string) => diagnosesApi.create({ diagnosis_name: name }),
         onSuccess: (d) => {
             setNewDiagnosis(null);
+            queryClient.invalidateQueries({ queryKey: ["diagnoses"] });
             diagnosis.mutate({ type: "add", id: d.id });
         },
         onError: (err) => toast.error(Object.values(fieldErrors(err))[0] || errorMessage(err)),
@@ -266,26 +268,26 @@ const ConsultationWorkspace = () => {
                         <div className="card-body">
                             {editable && (
                                 <div className="mb-3">
-                                    <LookupInput<Diagnosis>
-                                        queryKey="diagnoses"
-                                        fetcher={diagnosesApi.lookup}
-                                        minLength={1}
-                                        itemKey={(d) => d.id}
-                                        placeholder="Search diagnosis by name or ICD-10 code (e.g. malaria, J06)"
-                                        onPick={(d) => diagnosis.mutate({ type: "add", id: d.id })}
-                                        renderItem={(d) => (
-                                            <span>
-                                                {d.diagnosis_code && <span className="badge bg-light text-dark border me-2">{d.diagnosis_code}</span>}
-                                                {d.diagnosis_name}
-                                            </span>
-                                        )}
-                                        footer={(term) => (
-                                            <button type="button" className="list-group-item list-group-item-action text-primary" onClick={() => setNewDiagnosis(term)}>
-                                                <i className="icon-plus me-1" />
-                                                Add “{term}” as a new diagnosis
-                                            </button>
-                                        )}
-                                    />
+                                    <SearchSelect
+                                        id="cw-diagnosis"
+                                        className="form-select"
+                                        value=""
+                                        disabled={diagnosisOptions.isLoading || diagnosis.isPending}
+                                        onChange={(e) => {
+                                            if (e.target.value === "new") setNewDiagnosis("");
+                                            else if (e.target.value) diagnosis.mutate({ type: "add", id: Number(e.target.value) });
+                                        }}
+                                    >
+                                        <option value="">{diagnosisOptions.isLoading ? "Loading diagnoses…" : "Select a diagnosis to add…"}</option>
+                                        {(diagnosisOptions.data ?? [])
+                                            .filter((d) => !c.diagnoses.some((x) => x.id === d.id))
+                                            .map((d) => (
+                                                <option key={d.id} value={d.id}>
+                                                    {d.diagnosis_code ? `${d.diagnosis_code} — ${d.diagnosis_name}` : d.diagnosis_name}
+                                                </option>
+                                            ))}
+                                        <option value="new">+ Add a diagnosis that is not in the list…</option>
+                                    </SearchSelect>
                                 </div>
                             )}
                             {c.diagnoses.length === 0 ? (

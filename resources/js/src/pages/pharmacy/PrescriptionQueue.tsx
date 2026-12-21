@@ -11,6 +11,7 @@ import { pharmacyApi } from "../../services/pharmacy";
 import { QueueRx } from "../../types/pharmacy";
 import { errorMessage } from "../../utils/apiError";
 import { sexLabel, timeAgo } from "../../utils/format";
+import SearchSelect from "../../components/ui/SearchSelect";
 
 /** Pharmacist's inbox: prescriptions waiting to be dispensed, oldest first. */
 const PrescriptionQueue = () => {
@@ -109,11 +110,11 @@ const PrescriptionQueue = () => {
                         </div>
                         <div className="col-lg-3 col-md-5">
                             <label className="form-label fs-13 mb-1">Status</label>
-                            <select className="form-select" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+                            <SearchSelect className="form-select" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
                                 <option value="">All open</option>
                                 <option value="pending">New</option>
                                 <option value="partially_dispensed">Partly dispensed</option>
-                            </select>
+                            </SearchSelect>
                         </div>
                     </div>
                 </div>

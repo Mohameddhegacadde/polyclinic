@@ -58,11 +58,15 @@ export const prescriptionsApi = {
 
 export const diagnosesApi = {
     lookup: async (q: string) => data<Diagnosis[]>(await axiosInstance.get("/diagnoses/lookup", { params: { q } })),
+    /** Whole list, for dropdowns. */
+    all: async () => data<Diagnosis[]>(await axiosInstance.get("/diagnoses/lookup")),
     create: async (input: { diagnosis_code?: string; diagnosis_name: string }) => data<Diagnosis>(await axiosInstance.post("/diagnoses", input)),
 };
 
 export const medicinesApi = {
     lookup: async (q: string) => data<MedicineOption[]>(await axiosInstance.get("/medicines/lookup", { params: { q } })),
+    /** Every active medicine with stock, for dropdowns. */
+    all: async () => data<MedicineOption[]>(await axiosInstance.get("/medicines/lookup")),
 };
 
 export type AllergyInput = Pick<Allergy, "allergy_type" | "allergen" | "severity"> & Partial<Pick<Allergy, "reaction" | "noted_on" | "medicine_id" | "is_active">>;

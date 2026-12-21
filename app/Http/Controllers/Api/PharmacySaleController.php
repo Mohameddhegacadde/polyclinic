@@ -45,14 +45,14 @@ class PharmacySaleController extends BaseController
     public function store(Request $request)
     {
         $data = $request->validate([
-            'patient_id' => 'nullable|integer|exists:patients,id',
+            'patient_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('patients', 'id')->where('is_active', true)->whereNull('deleted_at')],
             'customer_name' => 'nullable|string|max:150',
             'customer_phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\\-\\s]{6,30}$/'],
             'discount_amount' => 'nullable|numeric|min:0|max:99999999',
             'notes' => 'nullable|string|max:255',
             'payment_method' => 'nullable|in:cash,card,mobile_money,bank_transfer,other',
             'items' => 'required|array|min:1|max:60',
-            'items.*.medicine_id' => 'required|integer|exists:medicines,id',
+            'items.*.medicine_id' => 'required|integer|distinct|exists:medicines,id',
             'items.*.quantity' => 'required|numeric|gt:0|max:9999999',
         ], ['items.required' => 'Add at least one medicine.', 'customer_phone.regex' => 'Enter a valid phone number.']);
 

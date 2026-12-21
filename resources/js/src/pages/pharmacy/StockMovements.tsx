@@ -9,6 +9,7 @@ import { inventoryApi } from "../../services/pharmacy";
 import { StockMovement } from "../../types/pharmacy";
 import { errorMessage } from "../../utils/apiError";
 import { addDays, formatDateTime, formatNumber, localDate } from "../../utils/format";
+import SearchSelect from "../../components/ui/SearchSelect";
 
 const TYPES: Record<string, [string, string]> = {
     purchase_in: ["Stock received", "success"],
@@ -95,12 +96,12 @@ const StockMovements = () => {
                         </div>
                         <div className="col-xl-3 col-md-4">
                             <label className="form-label fs-13 mb-1">Type</label>
-                            <select className="form-select" value={type} onChange={(e) => reset(setType)(e.target.value)}>
+                            <SearchSelect className="form-select" value={type} onChange={(e) => reset(setType)(e.target.value)}>
                                 <option value="">All movements</option>
                                 {Object.entries(TYPES).map(([v, [l]]) => (
                                     <option key={v} value={v}>{l}</option>
                                 ))}
-                            </select>
+                            </SearchSelect>
                         </div>
                     </div>
                 </div>
