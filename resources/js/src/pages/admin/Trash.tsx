@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import ConfirmModal from "../../components/ui/ConfirmModal";
 import DataTable, { Column } from "../../components/ui/DataTable";
 import PageHeader from "../../components/ui/PageHeader";
+import SettingsTabs from "../../components/layout/SettingsTabs";
 import Pagination from "../../components/ui/Pagination";
 import RowActions from "../../components/ui/RowActions";
 import { TrashRow, trashApi } from "../../services/admin";
@@ -51,7 +52,8 @@ const Trash = () => {
 
     return (
         <>
-            <PageHeader title="Trash" crumbs={["Administration", "Trash"]} />
+            <PageHeader title="Trash" crumbs={["Settings", "Trash"]} />
+            <SettingsTabs />
             <div className="d-flex flex-wrap gap-2 mb-3">
                 {(summary.data ?? []).map((s) => (
                     <button key={s.type} type="button" className={`pc-tab${type === s.type ? " active" : ""}`} style={{ background: type === s.type ? undefined : "#fff", border: "1px solid #e3ecec" }} onClick={() => setType(s.type)}>

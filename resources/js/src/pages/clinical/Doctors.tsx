@@ -12,6 +12,7 @@ import { errorMessage, fieldErrors } from "../../utils/apiError";
 import { blockSignKeys, clampInput } from "../../utils/numeric";
 import { formatMoney } from "../../utils/format";
 import TimePicker from "../../components/ui/TimePicker";
+import SearchSelect from "../../components/ui/SearchSelect";
 
 /** ISO weekdays, as the API stores them (1 = Monday). */
 const WEEKDAYS = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -220,14 +221,14 @@ const DoctorFormModal = ({ doctor, onClose }: { doctor: DoctorProfile | "new" | 
             <form id="doctor-form" onSubmit={submit} noValidate>
                 {isNew && (
                     <Field label="User account" required error={errors.user_id} htmlFor="df-user" hint="Users with the Doctor role that have no profile yet.">
-                        <select id="df-user" className={`form-select${invalid(errors.user_id)}`} value={form.user_id} onChange={(e) => set("user_id", e.target.value)}>
+                        <SearchSelect id="df-user" className={`form-select${invalid(errors.user_id)}`} value={form.user_id} onChange={(e) => set("user_id", e.target.value)}>
                             <option value="">{candidates.isLoading ? "Loading…" : candidates.data?.length ? "Choose a user" : "No users with the Doctor role are waiting for a profile"}</option>
                             {candidates.data?.map((u) => (
                                 <option key={u.id} value={u.id}>
                                     {u.name} ({u.email})
                                 </option>
                             ))}
-                        </select>
+                        </SearchSelect>
                     </Field>
                 )}
                 <div className="row">
@@ -318,17 +319,17 @@ const ScheduleModal = ({ doctor, onClose }: { doctor: DoctorProfile | null; onCl
             ) : (
                 <div className="d-flex flex-column gap-2 mb-3">
                     {rows.map((r, i) => (
-                        <div key={i} className="d-flex gap-2 align-items-center">
-                            <select className="form-select" style={{ maxWidth: 140 }} value={r.weekday} onChange={(e) => setRow(i, { weekday: Number(e.target.value) })} aria-label="Day">
+                        <div key={i} className="pc-hours-row">
+                            <SearchSelect className="form-select" value={r.weekday} onChange={(e) => setRow(i, { weekday: Number(e.target.value) })} aria-label="Day">
                                 {WEEKDAYS.slice(1).map((d, idx) => (
                                     <option key={d} value={idx + 1}>
                                         {d}
                                     </option>
                                 ))}
-                            </select>
-                            <TimePicker placeholder="Start time" invalid={!!r.end_time && r.end_time <= r.start_time} value={r.start_time} onChange={(v) => setRow(i, { start_time: v })} aria-label="Start time" />
+                            </SearchSelect>
+                            <TimePicker className="pc-hours-time" placeholder="Start time" invalid={!!r.end_time && r.end_time <= r.start_time} value={r.start_time} onChange={(v) => setRow(i, { start_time: v })} aria-label="Start time" />
                             <span className="text-muted">to</span>
-                            <TimePicker placeholder="End time" invalid={!!r.end_time && r.end_time <= r.start_time} value={r.end_time} onChange={(v) => setRow(i, { end_time: v })} aria-label="End time" />
+                            <TimePicker className="pc-hours-time" placeholder="End time" invalid={!!r.end_time && r.end_time <= r.start_time} value={r.end_time} onChange={(v) => setRow(i, { end_time: v })} aria-label="End time" />
                             <button type="button" className="btn btn-white text-danger" onClick={() => setRows((rs) => rs.filter((_, idx) => idx !== i))} aria-label="Remove row">
                                 <i className="icon-trash-2" />
                             </button>
@@ -337,7 +338,16 @@ const ScheduleModal = ({ doctor, onClose }: { doctor: DoctorProfile | null; onCl
                 </div>
             )}
             <div className="d-flex flex-wrap gap-2">
-                <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setRows((rs) => [...rs, { weekday: 1, start_time: "08:00", end_time: "14:00" }])}>
+                <button type="button" className="btn btn-sm btn-outline-primary" onClick={() =>
+                        setRows((rs) => {
+                            // Next day without hours yet, with the same times as the last row.
+                            const last = rs[rs.length - 1];
+                            const used = new Set(rs.map((x) => x.weekday));
+                            const start = last ? last.weekday : 0;
+                            const next = [1, 2, 3, 4, 5, 6, 7].map((k) => ((start + k - 1) % 7) + 1).find((d) => !used.has(d)) ?? (last ? last.weekday : 1);
+                            return [...rs, { weekday: next, start_time: last?.start_time ?? "08:00", end_time: last?.end_time ?? "14:00" }];
+                        })
+                    }>
                     <i className="icon-plus me-1" />
                     Add Row
                 </button>

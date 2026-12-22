@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { medicineLabel } from "../../components/clinical/labels";
-import LookupInput from "../../components/clinical/LookupInput";
+import MedicineSearch from "../../components/pharmacy/MedicineSearch";
 import Field, { invalid } from "../../components/reception/Field";
 import DataTable, { Column } from "../../components/ui/DataTable";
 import Modal from "../../components/ui/Modal";
@@ -11,13 +11,13 @@ import Pagination from "../../components/ui/Pagination";
 import StatCard from "../../components/ui/StatCard";
 import { useDebounce } from "../../hooks/useDebounce";
 import { usePermission } from "../../hooks/usePermission";
-import { medicinesApi } from "../../services/clinical";
 import { inventoryApi } from "../../services/pharmacy";
 import { Batch } from "../../types/pharmacy";
 import { errorMessage, fieldErrors } from "../../utils/apiError";
 import { blockSignKeys, clampInput } from "../../utils/numeric";
 import { formatDate, formatMoney, formatNumber, localDate } from "../../utils/format";
 import DatePicker from "../../components/ui/DatePicker";
+import SearchSelect from "../../components/ui/SearchSelect";
 
 const daysTo = (d: string | null) => (d ? Math.ceil((new Date(d).getTime() - Date.now()) / 86_400_000) : null);
 
@@ -118,12 +118,12 @@ const Inventory = () => {
                         </div>
                         <div className="col-lg-3 col-md-5">
                             <label className="form-label fs-13 mb-1">Show</label>
-                            <select className="form-select" value={filter} onChange={(e) => { setFilter(e.target.value); setPage(1); }}>
+                            <SearchSelect className="form-select" value={filter} onChange={(e) => { setFilter(e.target.value); setPage(1); }}>
                                 <option value="in_stock">Batches in stock</option>
                                 <option value="expiring">Expiring in 90 days</option>
                                 <option value="expired">Expired (still on hand)</option>
                                 <option value="empty">Used up</option>
-                            </select>
+                            </SearchSelect>
                         </div>
                     </div>
                 </div>
@@ -220,16 +220,7 @@ const ReceiveModal = ({ open, onClose }: { open: boolean; onClose: () => void })
                             <button type="button" className="btn btn-sm btn-link" onClick={() => setMedicine(null)}>Change</button>
                         </div>
                     ) : (
-                        <LookupInput
-                            queryKey="medicine"
-                            fetcher={medicinesApi.lookup}
-                            itemKey={(m) => m.id}
-                            minLength={1}
-                            placeholder="Search medicine by name or code"
-                            error={errors.medicine_id}
-                            renderItem={(m) => <span>{medicineLabel(m)} <span className="text-muted fs-12">{m.medicine_code}</span></span>}
-                            onPick={(m) => setMedicine({ id: m.id, label: medicineLabel(m) })}
-                        />
+                        <MedicineSearch error={errors.medicine_id} onPick={(m) => setMedicine({ id: m.id, label: medicineLabel(m) })} />
                     )}
                 </Field>
                 <div className="row">
@@ -308,11 +299,11 @@ const AdjustModal = ({ batch, onClose }: { batch: Batch | null; onClose: () => v
                         <span className="d-block text-muted">Batch {batch.batch_number} · {formatNumber(Number(batch.quantity_on_hand))} on hand</span>
                     </p>
                     <Field label="Reason" required>
-                        <select className="form-select" value={type} onChange={(e) => setType(e.target.value)}>
+                        <SearchSelect className="form-select" value={type} onChange={(e) => setType(e.target.value)}>
                             <option value="adjustment_out">Remove — damaged / lost / count correction</option>
                             <option value="expired_out">Remove — expired</option>
                             <option value="adjustment_in">Add — count correction</option>
-                        </select>
+                        </SearchSelect>
                     </Field>
                     <Field label="Quantity" required error={errors.quantity}>
                         <input type="number" min={1} step="any" placeholder="Quantity" className={`form-control${invalid(errors.quantity)}`} value={quantity} onKeyDown={blockSignKeys} onChange={(e) => setQuantity(clampInput(e.target.value, 1))} />

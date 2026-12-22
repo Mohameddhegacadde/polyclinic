@@ -1,26 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { usePermission } from "../../hooks/usePermission";
 import { sidebarMenu } from "../../lib/sidebar";
-import { useLogout } from "../../hooks/useAuth";
+import { useLock, useLogout } from "../../hooks/useAuth";
 import { IRootState } from "../../store";
 import Dropdown from "../ui/Dropdown";
 import Logo from "../ui/Logo";
+import UserAvatar from "../ui/UserAvatar";
 
 interface HeaderProps {
     title: string;
     onToggleCollapse: () => void;
     onOpenMobile: () => void;
 }
-
-const initials = (name?: string) =>
-    (name || "?")
-        .split(" ")
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((p) => p[0]!.toUpperCase())
-        .join("");
 
 const roleLabel = (role?: string) => (role ? role.charAt(0).toUpperCase() + role.slice(1) : "Staff");
 
@@ -120,19 +113,10 @@ const Clock = () => {
 const Header = ({ title, onToggleCollapse, onOpenMobile }: HeaderProps) => {
     const user = useSelector((state: IRootState) => state.auth.user);
     const logout = useLogout();
+    const lock = useLock();
     const role = user?.roles?.[0]?.name;
 
-    const avatar = (size: number) =>
-        user?.profile_image ? (
-            <img src={user.profile_image} width={size} height={size} className="rounded-circle d-flex" alt={user.name} />
-        ) : (
-            <span
-                className="avatar avatar-rounded bg-primary text-white fw-semibold d-flex align-items-center justify-content-center"
-                style={{ width: size, height: size, fontSize: size / 2.6 }}
-            >
-                {initials(user?.name)}
-            </span>
-        );
+    const avatar = (size: number) => <UserAvatar name={user?.name} image={user?.profile_image} size={size} />;
 
     return (
         <header className="navbar-header">
@@ -185,10 +169,6 @@ const Header = ({ title, onToggleCollapse, onOpenMobile }: HeaderProps) => {
                     >
                         <i className="icon-maximize" />
                     </button>
-                    <div className="pc-user d-none d-lg-block">
-                        <b>{user?.name}</b>
-                        <span>{roleLabel(role)}</span>
-                    </div>
                     <Dropdown
                         className="profile-dropdown d-flex align-items-center justify-content-center"
                         menuClassName="dropdown-menu-end dropdown-menu-md p-3"
@@ -208,6 +188,22 @@ const Header = ({ title, onToggleCollapse, onOpenMobile }: HeaderProps) => {
                                         <span className="d-block fs-12 text-muted text-truncate">{user?.email}</span>
                                     </div>
                                 </div>
+                                <Link to="/profile" className="dropdown-item d-flex align-items-center" onClick={close}>
+                                    <i className="icon-circle-user me-2" />
+                                    My Profile
+                                </Link>
+                                <button
+                                    type="button"
+                                    className="dropdown-item d-flex align-items-center"
+                                    disabled={lock.isPending}
+                                    onClick={() => {
+                                        close();
+                                        lock.mutate("");
+                                    }}
+                                >
+                                    <i className="icon-lock me-2" />
+                                    {lock.isPending ? "Locking..." : "Lock Screen"}
+                                </button>
                                 <div className="pt-2 mt-2 border-top">
                                     <button
                                         type="button"

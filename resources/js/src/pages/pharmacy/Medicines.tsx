@@ -15,7 +15,9 @@ import { blockSignKeys, clampInput } from "../../utils/numeric";
 import { formatMoney, formatNumber } from "../../utils/format";
 import ConfirmModal from "../../components/ui/ConfirmModal";
 import RowActions from "../../components/ui/RowActions";
+import SearchSelect from "../../components/ui/SearchSelect";
 
+// Must match App\Enums\DosageForm (the medicines.dosage_form ENUM column).
 const FORMS = ["Tablet", "Capsule", "Syrup", "Suspension", "Injection", "Cream", "Ointment", "Drops", "Inhaler", "Sachet", "Other"];
 
 export const StockBadge = ({ stock, reorder }: { stock: number; reorder: number }) => {
@@ -29,7 +31,6 @@ const empty = (): MedicineInput => ({
     brand_name: "",
     strength: "",
     dosage_form: "Tablet",
-    medicine_code: "",
     barcode: "",
     category_id: null,
     unit_id: 0,
@@ -145,25 +146,25 @@ const Medicines = () => {
                                 <span className="input-icon-addon">
                                     <i className="icon-search" />
                                 </span>
-                                <input type="search" className="form-control" placeholder="Name, brand, code or barcode" value={search} onChange={(e) => reset(setSearch)(e.target.value)} />
+                                <input type="search" className="form-control" placeholder="Name, brand or code" value={search} onChange={(e) => reset(setSearch)(e.target.value)} />
                             </div>
                         </div>
                         <div className="col-lg-3 col-md-3 col-6">
                             <label className="form-label fs-13 mb-1">Stock</label>
-                            <select className="form-select" value={stock} onChange={(e) => reset(setStock)(e.target.value)}>
+                            <SearchSelect className="form-select" value={stock} onChange={(e) => reset(setStock)(e.target.value)}>
                                 <option value="">All</option>
                                 <option value="ok">In stock</option>
                                 <option value="low">Low stock</option>
                                 <option value="out">Out of stock</option>
-                            </select>
+                            </SearchSelect>
                         </div>
                         <div className="col-lg-2 col-md-3 col-6">
                             <label className="form-label fs-13 mb-1">Status</label>
-                            <select className="form-select" value={active} onChange={(e) => reset(setActive)(e.target.value)}>
+                            <SearchSelect className="form-select" value={active} onChange={(e) => reset(setActive)(e.target.value)}>
                                 <option value="">All</option>
                                 <option value="1">Active</option>
                                 <option value="0">Inactive</option>
-                            </select>
+                            </SearchSelect>
                         </div>
                     </div>
                 </div>
@@ -216,7 +217,6 @@ const MedicineModal = ({ target, onClose }: { target: Medicine | "new" | null; o
                 brand_name: target.brand_name ?? "",
                 strength: target.strength ?? "",
                 dosage_form: target.dosage_form ?? "",
-                medicine_code: target.medicine_code,
                 barcode: target.barcode ?? "",
                 category_id: target.category_id,
                 unit_id: target.unit_id,
@@ -298,18 +298,15 @@ const MedicineModal = ({ target, onClose }: { target: Medicine | "new" | null; o
                     <Field label="Brand name" error={errors.brand_name} className="col-md-6 mb-3">
                         <input className="form-control" value={form.brand_name} onChange={(e) => set("brand_name", e.target.value)} />
                     </Field>
-                    <Field label="Strength" error={errors.strength} className="col-md-4 mb-3" hint="e.g. 500 mg">
+                    <Field label="Strength" error={errors.strength} className="col-md-6 mb-3" hint="e.g. 500 mg">
                         <input className="form-control" value={form.strength} onChange={(e) => set("strength", e.target.value)} />
                     </Field>
-                    <Field label="Form" error={errors.dosage_form} className="col-md-4 mb-3">
-                        <select className="form-select" value={form.dosage_form} onChange={(e) => set("dosage_form", e.target.value)}>
+                    <Field label="Form" error={errors.dosage_form} className="col-md-6 mb-3">
+                        <SearchSelect className="form-select" value={form.dosage_form} onChange={(e) => set("dosage_form", e.target.value)}>
                             {FORMS.map((f) => (
                                 <option key={f}>{f}</option>
                             ))}
-                        </select>
-                    </Field>
-                    <Field label="Code" required error={errors.medicine_code} className="col-md-4 mb-3">
-                        <input className={`form-control${invalid(errors.medicine_code)}`} value={form.medicine_code} onChange={(e) => set("medicine_code", e.target.value)} />
+                        </SearchSelect>
                     </Field>
 
                     <Field label="Unit" required error={errors.unit_id} className="col-md-6 mb-3">
@@ -322,12 +319,12 @@ const MedicineModal = ({ target, onClose }: { target: Medicine | "new" | null; o
                             </div>
                         ) : (
                             <div className="input-group">
-                                <select className={`form-select${invalid(errors.unit_id)}`} value={form.unit_id} onChange={(e) => set("unit_id", Number(e.target.value))}>
+                                <SearchSelect className={`form-select${invalid(errors.unit_id)}`} value={form.unit_id} onChange={(e) => set("unit_id", Number(e.target.value))}>
                                     <option value={0}>Select unit…</option>
                                     {units.map((u) => (
                                         <option key={u.id} value={u.id}>{u.unit_name} ({u.abbreviation})</option>
                                     ))}
-                                </select>
+                                </SearchSelect>
                                 <button type="button" className="btn btn-white border" title="New unit" onClick={() => setNewUnit({ name: "", abbr: "" })}><i className="icon-plus" /></button>
                             </div>
                         )}
@@ -341,25 +338,22 @@ const MedicineModal = ({ target, onClose }: { target: Medicine | "new" | null; o
                             </div>
                         ) : (
                             <div className="input-group">
-                                <select className="form-select" value={form.category_id ?? ""} onChange={(e) => set("category_id", e.target.value ? Number(e.target.value) : null)}>
+                                <SearchSelect className="form-select" value={form.category_id ?? ""} onChange={(e) => set("category_id", e.target.value ? Number(e.target.value) : null)}>
                                     <option value="">None</option>
                                     {categories.map((c) => (
                                         <option key={c.id} value={c.id}>{c.category_name}</option>
                                     ))}
-                                </select>
+                                </SearchSelect>
                                 <button type="button" className="btn btn-white border" title="New category" onClick={() => setNewCategory("")}><i className="icon-plus" /></button>
                             </div>
                         )}
                     </Field>
 
-                    <Field label="Selling price" required error={errors.default_sale_price} className="col-md-4 mb-3">
+                    <Field label="Selling price" required error={errors.default_sale_price} className="col-md-6 mb-3">
                         <input type="number" min={0} step="0.01" className={`form-control${invalid(errors.default_sale_price)}`} value={form.default_sale_price} placeholder="0.00" onKeyDown={blockSignKeys} onChange={(e) => set("default_sale_price", clampInput(e.target.value))} />
                     </Field>
-                    <Field label="Reorder level" required error={errors.reorder_level} className="col-md-4 mb-3" hint="Warn when stock falls to this">
+                    <Field label="Reorder level" required error={errors.reorder_level} className="col-md-6 mb-3" hint="Warn when stock falls to this">
                         <input type="number" min={0} step="any" className={`form-control${invalid(errors.reorder_level)}`} value={form.reorder_level} placeholder="e.g. 20" onKeyDown={blockSignKeys} onChange={(e) => set("reorder_level", clampInput(e.target.value))} />
-                    </Field>
-                    <Field label="Barcode" error={errors.barcode} className="col-md-4 mb-3">
-                        <input className={`form-control${invalid(errors.barcode)}`} value={form.barcode} onChange={(e) => set("barcode", e.target.value)} />
                     </Field>
                     <div className="col-12 d-flex flex-wrap gap-4">
                         <div className="form-check form-switch">

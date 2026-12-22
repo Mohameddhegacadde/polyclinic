@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Models\Supplier;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class SupplierController extends BaseController
 {
@@ -44,7 +45,7 @@ class SupplierController extends BaseController
         if (!$supplier) {
             return $this->notFoundResponse('Supplier not found');
         }
-        $supplier->update($this->rules($request));
+        $supplier->update($this->rules($request, $supplier->id));
         $this->logActivity("Supplier {$supplier->supplier_name} updated", $supplier, [], 'updated', 'suppliers');
 
         return $this->successResponse($supplier, 'Supplier updated');
@@ -65,15 +66,19 @@ class SupplierController extends BaseController
         return $this->noContentResponse('Supplier deleted');
     }
 
-    private function rules(Request $request): array
+    private function rules(Request $request, ?int $ignoreId = null): array
     {
         return $request->validate([
-            'supplier_name' => 'required|string|max:160',
+            'supplier_name' => ['required', 'string', 'max:160', Rule::unique('suppliers', 'supplier_name')->ignore($ignoreId)->whereNull('deleted_at')],
             'contact_person' => 'nullable|string|max:120',
-            'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\\-\\s]{6,30}$/'],
+            'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\\-\\s]{6,30}$/', Rule::unique('suppliers', 'phone')->ignore($ignoreId)->whereNull('deleted_at')],
             'email' => 'nullable|email|max:150',
             'address' => 'nullable|string|max:255',
             'is_active' => 'boolean',
-        ], ['phone.regex' => 'Enter a valid phone number.']);
+        ], [
+            'phone.regex' => 'Enter a valid phone number.',
+            'supplier_name.unique' => 'A supplier with this name already exists.',
+            'phone.unique' => 'Another supplier already uses this phone number.',
+        ]);
     }
 }

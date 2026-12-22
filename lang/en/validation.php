@@ -1,0 +1,136 @@
+<?php
+
+/*
+ * Overrides merged on top of Laravel's built-in English validation messages.
+ * Only what is listed here changes; every other message stays as Laravel ships it.
+ * "attributes" turns field keys (supplier_id, items.0.batch_number) into words people read.
+ */
+return [
+    'required' => 'The :attribute is required.',
+    'unique' => 'This :attribute is already in use.',
+    'exists' => 'The selected :attribute was not found.',
+    'distinct' => 'This :attribute is listed more than once.',
+    'confirmed' => 'The :attribute confirmation does not match.',
+    'date' => 'Enter a valid :attribute.',
+    'numeric' => 'The :attribute must be a number.',
+    'integer' => 'The :attribute must be a whole number.',
+    'gt' => [
+        'numeric' => 'The :attribute must be greater than :value.',
+    ],
+    'in' => 'The selected :attribute is not valid.',
+    'enum' => 'The selected :attribute is not valid.',
+    'after_or_equal' => 'The :attribute must be on or after :date.',
+    'before_or_equal' => 'The :attribute cannot be in the future.', // only used as before_or_equal:today
+    'min' => [
+        'string' => 'The :attribute must be at least :min characters.',
+        'numeric' => 'The :attribute must be at least :min.',
+    ],
+    'max' => [
+        'string' => 'The :attribute cannot be longer than :max characters.',
+        'numeric' => 'The :attribute cannot be more than :max.',
+        'file' => 'The :attribute cannot be larger than :max KB.',
+    ],
+    'email' => 'Enter a valid email address.',
+
+    'attributes' => [
+        // People
+        'name' => 'name',
+        'full_name' => 'full name',
+        'email' => 'email address',
+        'phone' => 'phone number',
+        'password' => 'password',
+        'current_password' => 'current password',
+        'new_password' => 'new password',
+        'role_id' => 'role',
+        'user_id' => 'user account',
+        'date_of_birth' => 'date of birth',
+        'emergency_contact_name' => 'emergency contact name',
+        'emergency_contact_phone' => 'emergency contact phone',
+        'blood_group' => 'blood group',
+        'sex' => 'gender',
+
+        // Reception
+        'patient_id' => 'patient',
+        'doctor_id' => 'doctor',
+        'visit_id' => 'visit',
+        'visit_type' => 'visit type',
+        'scheduled_at' => 'appointment time',
+        'duration_minutes' => 'duration',
+        'chief_complaint' => 'chief complaint',
+        'systolic_bp' => 'systolic blood pressure',
+        'diastolic_bp' => 'diastolic blood pressure',
+        'pulse_bpm' => 'pulse',
+        'temperature_c' => 'temperature',
+        'respiratory_rate' => 'respiratory rate',
+        'oxygen_saturation' => 'oxygen saturation',
+        'weight_kg' => 'weight',
+        'height_cm' => 'height',
+
+        // Clinical
+        'license_number' => 'license number',
+        'consultation_fee' => 'consultation fee',
+        'diagnosis_id' => 'diagnosis',
+        'diagnosis_code' => 'diagnosis code',
+        'diagnosis_name' => 'diagnosis name',
+        'medicine_id' => 'medicine',
+        'quantity_prescribed' => 'quantity to dispense',
+        'follow_up_date' => 'follow-up date',
+        'history_of_present_illness' => 'history of present illness',
+        'examination_notes' => 'examination notes',
+        'treatment_plan' => 'treatment plan',
+        'allergy_type' => 'allergy type',
+        'condition_name' => 'condition',
+        'condition_type' => 'condition type',
+        'onset_date' => 'onset date',
+        'noted_on' => 'date noted',
+        'schedules.*.weekday' => 'day',
+        'schedules.*.start_time' => 'start time',
+        'schedules.*.end_time' => 'end time',
+
+        // Pharmacy
+        'generic_name' => 'generic name',
+        'brand_name' => 'brand name',
+        'dosage_form' => 'dosage form',
+        'unit_id' => 'unit',
+        'unit_name' => 'unit name',
+        'category_id' => 'category',
+        'category_name' => 'category name',
+        'default_sale_price' => 'selling price',
+        'reorder_level' => 'reorder level',
+        'supplier_id' => 'supplier',
+        'supplier_name' => 'supplier name',
+        'supplier_invoice_number' => 'supplier invoice number',
+        'purchase_date' => 'purchase date',
+        'batch_number' => 'batch number',
+        'expiry_date' => 'expiry date',
+        'manufacture_date' => 'manufacture date',
+        'unit_cost' => 'unit cost',
+        'customer_name' => 'customer name',
+        'customer_phone' => 'customer phone',
+        'items.*.medicine_id' => 'medicine',
+        'items.*.batch_number' => 'batch number',
+        'items.*.expiry_date' => 'expiry date',
+        'items.*.manufacture_date' => 'manufacture date',
+        'items.*.quantity' => 'quantity',
+        'items.*.unit_cost' => 'unit cost',
+        'items.*.unit_price' => 'unit price',
+        'items.*.description' => 'description',
+        'items.*.item_type' => 'item type',
+        'items.*.dispensing_id' => 'dispensed medicine',
+        'lines.*.item_id' => 'prescription line',
+        'lines.*.quantity' => 'quantity',
+
+        // Finance
+        'invoice_type' => 'invoice type',
+        'discount_amount' => 'discount',
+        'tax_amount' => 'tax',
+        'due_date' => 'due date',
+        'payment_method' => 'payment method',
+        'transaction_reference' => 'reference',
+        'expense_date' => 'expense date',
+
+        // Settings
+        'website_url' => 'website',
+        'postal_code' => 'postal code',
+    ],
+];

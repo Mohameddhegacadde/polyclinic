@@ -23,6 +23,7 @@ import { errorMessage, fieldErrors } from "../../utils/apiError";
 import { addDays, formatDate, formatDateTime, formatMoney, formatNumber, localDate } from "../../utils/format";
 import { blockSignKeys, clampInput } from "../../utils/numeric";
 import { printInvoice, printPayment } from "../../utils/receipt";
+import SearchSelect from "../../components/ui/SearchSelect";
 
 export const InvoiceBadge = ({ status }: { status: Invoice["status"] }) => {
     const map = { issued: ["badge-soft-warning", "Unpaid"], partially_paid: ["badge-soft-info", "Partly paid"], paid: ["badge-soft-success", "Paid"], void: ["badge-soft-danger", "Void"] } as const;
@@ -98,11 +99,11 @@ const Invoices = () => {
                         <div className="col-xl-4 col-md-6"><label className="form-label fs-13 mb-1">Date range</label><DateRangePicker from={from} to={to} max={today} onChange={(a, b) => { reset(setFrom)(a); reset(setTo)(b); }} /></div>
                         <div className="col-xl-2 col-md-3">
                             <label className="form-label fs-13 mb-1">Status</label>
-                            <select className="form-select" value={status} onChange={(e) => reset(setStatus)(e.target.value)}><option value="">All</option><option value="issued">Unpaid</option><option value="partially_paid">Partly paid</option><option value="paid">Paid</option><option value="void">Void</option></select>
+                            <SearchSelect className="form-select" value={status} onChange={(e) => reset(setStatus)(e.target.value)}><option value="">All</option><option value="issued">Unpaid</option><option value="partially_paid">Partly paid</option><option value="paid">Paid</option><option value="void">Void</option></SearchSelect>
                         </div>
                         <div className="col-xl-2 col-md-3">
                             <label className="form-label fs-13 mb-1">Type</label>
-                            <select className="form-select" value={type} onChange={(e) => reset(setType)(e.target.value)}><option value="">All</option>{Object.entries(TYPE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+                            <SearchSelect className="form-select" value={type} onChange={(e) => reset(setType)(e.target.value)}><option value="">All</option>{Object.entries(TYPE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</SearchSelect>
                         </div>
                     </div>
                 </div>

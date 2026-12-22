@@ -1,4 +1,4 @@
-export type Sex = "male" | "female" | "other" | "unknown";
+export type Sex = "male" | "female";
 export type VisitStatus = "waiting" | "assigned" | "in_consultation" | "awaiting_pharmacy" | "completed" | "cancelled";
 export type VisitType = "walk_in" | "appointment" | "follow_up" | "emergency";
 export type AppointmentStatus = "booked" | "confirmed" | "arrived" | "cancelled" | "no_show";
@@ -12,7 +12,7 @@ export interface PatientSummary {
     id: number;
     patient_number: string;
     full_name: string;
-    sex: Sex;
+    sex: Sex | null;
     date_of_birth: string | null;
     age: number | null;
     phone: string | null;

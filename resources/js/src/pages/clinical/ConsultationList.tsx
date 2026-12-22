@@ -14,6 +14,7 @@ import { ConsultationSummary } from "../../types/clinical";
 import { errorMessage } from "../../utils/apiError";
 import { addDays, formatDateTime, localDate } from "../../utils/format";
 import RowActions from "../../components/ui/RowActions";
+import SearchSelect from "../../components/ui/SearchSelect";
 
 const ConsultationList = () => {
     const navigate = useNavigate();
@@ -104,11 +105,11 @@ const ConsultationList = () => {
                         </div>
                         <div className="col-xl-2 col-md-4 col-6">
                             <label className="form-label fs-13 mb-1">Status</label>
-                            <select className="form-select" value={status} onChange={(e) => reset(setStatus)(e.target.value)}>
+                            <SearchSelect className="form-select" value={status} onChange={(e) => reset(setStatus)(e.target.value)}>
                                 <option value="">All</option>
                                 <option value="draft">In progress</option>
                                 <option value="signed">Completed</option>
-                            </select>
+                            </SearchSelect>
                         </div>
                         <div className="col-xl-3 col-md-8">
                             <label className="form-label fs-13 mb-1">Doctor</label>

@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Arr;
+use App\Services\ProfileImageService;
 
 class UserController extends BaseController
 {
@@ -26,8 +27,7 @@ class UserController extends BaseController
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
             'user_type' => 'in:user,admin',
-            'phone' => 'nullable|string|max:20',
-            'address' => 'nullable|string|max:500',
+            'phone' => 'nullable|string|max:20|unique:users,phone',
             "role_id" => "required|exists:roles,id"
         ],
         'update' => [
@@ -36,7 +36,6 @@ class UserController extends BaseController
             'password' => 'sometimes|required|string|min:8|confirmed',
             'user_type' => 'sometimes|in:user,admin',
             'phone' => 'nullable|string|max:20',
-            'address' => 'nullable|string|max:500',
             'status' => 'sometimes|in:active,inactive',
             'role_id' => 'sometimes|required|exists:roles,id'
         ]
@@ -58,6 +57,53 @@ class UserController extends BaseController
         $query->orderBy('name');
 
         return $this->paginateResponse($query, $request);
+    }
+
+    /** An administrator sets a new password for another user; that user is signed out everywhere. */
+    public function resetPassword(Request $request, int $id)
+    {
+        $user = User::find($id);
+        if (!$user) {
+            return $this->notFoundResponse();
+        }
+        if ($user->id === auth()->id()) {
+            return $this->errorResponse('Change your own password from My Profile.', [], 422);
+        }
+        $data = $request->validate(['password' => 'required|string|min:8|max:255|confirmed']);
+
+        $user->password = Hash::make($data['password']);
+        $user->save();
+        $user->tokens()->delete();
+        $this->logActivity('Password reset by an administrator', $user, [], 'password_reset');
+
+        return $this->successResponse(null, "Password reset. {$user->name} must sign in again with the new password.");
+    }
+
+    /** Upload or replace a user's picture (multipart field `image`, max 10 MB). */
+    public function uploadImage(Request $request, int $id, ProfileImageService $images)
+    {
+        $user = User::find($id);
+        if (!$user) {
+            return $this->notFoundResponse();
+        }
+        $request->validate(['image' => 'required|image|mimes:jpg,jpeg,png,webp|max:10240'], ['image.max' => 'The picture must be 10 MB or smaller.']);
+
+        $images->store($user, $request->file('image'));
+        $this->logActivity('User picture changed', $user, [], 'updated');
+
+        return $this->successResponse($user->load('roles:id,name'), 'Picture updated');
+    }
+
+    public function removeImage(int $id, ProfileImageService $images)
+    {
+        $user = User::find($id);
+        if (!$user) {
+            return $this->notFoundResponse();
+        }
+        $images->remove($user);
+        $this->logActivity('User picture removed', $user, [], 'updated');
+
+        return $this->successResponse($user->load('roles:id,name'), 'Picture removed');
     }
 
     /** A user cannot remove themselves, and the last active admin cannot be removed. */
@@ -137,13 +183,15 @@ class UserController extends BaseController
         if ($request->has('email')) {
             $rules['email'] = 'sometimes|required|string|email|max:255|unique:users,email,' . $id;
         }
+        $rules['phone'] = 'nullable|string|max:20|unique:users,phone,' . $id;
 
         $validated = $request->validate($rules);
 
         if (($validated['status'] ?? null) === 'inactive' && ($blocked = $this->guardRemoval($user))) {
             return $blocked;
         }
-        if (isset($validated['role_id']) && $user->id === auth()->id()) {
+        // Re-sending your own current role (the edit form always sends it) is fine; only a change is refused.
+        if (isset($validated['role_id']) && $user->id === auth()->id() && ! $user->roles->contains('id', (int) $validated['role_id'])) {
             return $this->errorResponse('You cannot change your own role.', [], 422);
         }
 
@@ -154,7 +202,16 @@ class UserController extends BaseController
 
         // Update the user, not including role_id
         $userData = Arr::except($validated, ['role_id']);
+        $wasActive = $user->status === \App\Enums\UserStatus::ACTIVE;
         $user->update($userData);
+
+        // A deactivated user is signed out everywhere, not only blocked from new logins.
+        if (($validated['status'] ?? null) === 'inactive') {
+            $user->tokens()->delete();
+        }
+        if (isset($validated['status']) && $wasActive !== ($validated['status'] === 'active')) {
+            $this->logActivity($validated['status'] === 'active' ? 'User activated' : 'User deactivated', $user, [], 'updated');
+        }
 
         // Handle role assignment if role_id is provided
         if (isset($validated['role_id'])) {

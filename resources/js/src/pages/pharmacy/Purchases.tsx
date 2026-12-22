@@ -20,6 +20,7 @@ import { Purchase, PurchaseStatus } from "../../types/pharmacy";
 import { errorMessage, fieldErrors } from "../../utils/apiError";
 import { blockSignKeys, clampInput } from "../../utils/numeric";
 import { addDays, formatDate, formatMoney, formatNumber, localDate } from "../../utils/format";
+import SearchSelect from "../../components/ui/SearchSelect";
 
 const STATUS: Record<PurchaseStatus, [string, string]> = { draft: ["Draft", "warning"], received: ["Received", "success"], cancelled: ["Cancelled", "danger"] };
 export const PurchaseBadge = ({ status }: { status: PurchaseStatus }) => <span className={`badge badge-soft-${STATUS[status][1]}`}>{STATUS[status][0]}</span>;
@@ -107,12 +108,12 @@ const Purchases = () => {
                         </div>
                         <div className="col-xl-2 col-md-4">
                             <label className="form-label fs-13 mb-1">Status</label>
-                            <select className="form-select" value={status} onChange={(e) => reset(setStatus)(e.target.value)}>
+                            <SearchSelect className="form-select" value={status} onChange={(e) => reset(setStatus)(e.target.value)}>
                                 <option value="">All statuses</option>
                                 <option value="draft">Draft</option>
                                 <option value="received">Received</option>
                                 <option value="cancelled">Cancelled</option>
-                            </select>
+                            </SearchSelect>
                         </div>
                     </div>
                 </div>
@@ -186,9 +187,39 @@ const PurchaseForm = ({ target, onClose, onSaved }: { target: Purchase | "new" |
         setLines((p.items ?? []).map((i) => ({ medicine_id: i.medicine_id, label: i.medicine ? medicineLabel(i.medicine) : "", unit: i.medicine?.unit?.abbreviation ?? "", batch_number: i.batch_number, expiry_date: (i.expiry_date ?? "").slice(0, 10), quantity: String(Number(i.quantity)), unit_cost: String(Number(i.unit_cost)) })));
     }, [existing.data, target]);
 
-    const setLine = (i: number, patch: Partial<Line>) => setLines((ls) => ls.map((l, k) => (k === i ? { ...l, ...patch } : l)));
+    // Editing a field clears its old error message.
+    const clearErrors = (...keys: string[]) => setErrors((e) => (keys.some((k) => e[k]) ? Object.fromEntries(Object.entries(e).filter(([k]) => !keys.includes(k))) : e));
+    const setLine = (i: number, patch: Partial<Line>) => {
+        setLines((ls) => ls.map((l, k) => (k === i ? { ...l, ...patch } : l)));
+        const field: Record<string, string> = { medicine_id: "medicine_id", batch_number: "batch_number", expiry_date: "expiry_date", quantity: "quantity", unit_cost: "unit_cost" };
+        clearErrors("items", ...Object.keys(patch).filter((k) => field[k]).map((k) => `items.${i}.${k}`));
+    };
     const subtotal = lines.reduce((s, l) => s + Number(l.quantity || 0) * Number(l.unit_cost || 0), 0);
     const total = subtotal - Math.min(Number(discount || 0), subtotal) + Number(tax || 0);
+
+    // Rows left completely empty are dropped; anything else must be complete.
+    const filledLines = lines.filter((l) => l.medicine_id || l.batch_number || l.expiry_date || l.quantity || l.unit_cost);
+    const submit = () => {
+        const errs: Record<string, string> = {};
+        if (!supplier) errs.supplier_id = "Select a supplier.";
+        if (!date) errs.purchase_date = "Select the purchase date.";
+        if (filledLines.length === 0) errs.items = "Add at least one medicine.";
+        filledLines.forEach((l) => {
+            const i = lines.indexOf(l);
+            if (!l.medicine_id) errs[`items.${i}.medicine_id`] = "Select a medicine.";
+            if (!l.batch_number.trim()) errs[`items.${i}.batch_number`] = "Enter the batch number.";
+            if (!l.expiry_date) errs[`items.${i}.expiry_date`] = "Select the expiry date.";
+            if (!Number(l.quantity)) errs[`items.${i}.quantity`] = "Enter the quantity.";
+            if (l.unit_cost === "") errs[`items.${i}.unit_cost`] = "Enter the unit cost.";
+        });
+        setErrors(errs);
+        if (Object.keys(errs).length) {
+            toast.error(errs.supplier_id ?? errs.purchase_date ?? errs.items ?? "Please complete the highlighted fields.");
+            return;
+        }
+        if (filledLines.length !== lines.length) setLines(filledLines);
+        save.mutate();
+    };
 
     const save = useMutation({
         mutationFn: () => {
@@ -199,7 +230,7 @@ const PurchaseForm = ({ target, onClose, onSaved }: { target: Purchase | "new" |
                 discount_amount: discount || undefined,
                 tax_amount: tax || undefined,
                 notes: notes || undefined,
-                items: lines.map((l) => ({ medicine_id: l.medicine_id, batch_number: l.batch_number, expiry_date: l.expiry_date, quantity: l.quantity, unit_cost: l.unit_cost })),
+                items: filledLines.map((l) => ({ medicine_id: l.medicine_id, batch_number: l.batch_number, expiry_date: l.expiry_date, quantity: l.quantity, unit_cost: l.unit_cost })),
             };
             return target === "new" ? purchasesApi.create(body) : purchasesApi.update((target as Purchase).id, body);
         },
@@ -212,7 +243,7 @@ const PurchaseForm = ({ target, onClose, onSaved }: { target: Purchase | "new" |
             const f = fieldErrors(err);
             setErrors(f);
             if (!Object.keys(f).length) toast.error(errorMessage(err));
-            else if (f.purchase || f.items) toast.error(f.purchase ?? f.items);
+            else toast.error(f.purchase ?? f.items ?? Object.values(f)[0]);
         },
     });
 
@@ -229,7 +260,7 @@ const PurchaseForm = ({ target, onClose, onSaved }: { target: Purchase | "new" |
                         Total: <strong className="fs-16 text-dark">{formatMoney(total)}</strong>
                     </span>
                     <button type="button" className="btn btn-white" onClick={onClose}>Cancel</button>
-                    <button type="button" className="btn btn-primary" disabled={save.isPending || !supplier || lines.length === 0 || lines.some((l) => !l.medicine_id)} onClick={() => { setErrors({}); save.mutate(); }}>
+                    <button type="button" className="btn btn-primary" disabled={save.isPending} onClick={submit}>
                         {save.isPending && <span className="spinner-border spinner-border-sm me-2" />}
                         Save Draft
                     </button>
@@ -243,10 +274,10 @@ const PurchaseForm = ({ target, onClose, onSaved }: { target: Purchase | "new" |
                     <div className="pc-form-section">Supplier & invoice</div>
                     <div className="row">
                         <Field label="Supplier" required error={errors.supplier_id} className="col-md-4 mb-3">
-                            <select className={`form-select${invalid(errors.supplier_id)}`} value={supplier} onChange={(e) => setSupplier(e.target.value)}>
+                            <SearchSelect className={`form-select${invalid(errors.supplier_id)}`} value={supplier} onChange={(e) => { setSupplier(e.target.value); clearErrors("supplier_id", "supplier_invoice_number"); }}>
                                 <option value="">Select supplier…</option>
                                 {(suppliers.data ?? []).map((s) => <option key={s.id} value={s.id}>{s.supplier_name}</option>)}
-                            </select>
+                            </SearchSelect>
                         </Field>
                         <Field label="Purchase date" required error={errors.purchase_date} className="col-md-4 mb-3">
                             <DatePicker max={localDate()} placeholder="Select purchase date" invalid={!!errors.purchase_date} value={date} onChange={setDate} />
@@ -282,7 +313,7 @@ const PurchaseForm = ({ target, onClose, onSaved }: { target: Purchase | "new" |
                                                     <button type="button" className="btn btn-link btn-sm p-0" onClick={() => setLine(i, { medicine_id: 0, label: "", unit: "" })}>Change</button>
                                                 </div>
                                             ) : (
-                                                <MedicineSearch placeholder="Search medicine…" error={errors[`items.${i}.medicine_id`]} onPick={(m) => setLine(i, { medicine_id: m.id, label: medicineLabel(m), unit: m.unit?.abbreviation ?? "" })} />
+                                                <MedicineSearch size="sm" placeholder="Select medicine…" excludeIds={lines.map((x) => x.medicine_id).filter((x) => x > 0)} error={errors[`items.${i}.medicine_id`]} onPick={(m) => setLine(i, { medicine_id: m.id, label: medicineLabel(m), unit: m.unit?.abbreviation ?? "" })} />
                                             )}
                                         </td>
                                         <td>
@@ -294,12 +325,13 @@ const PurchaseForm = ({ target, onClose, onSaved }: { target: Purchase | "new" |
                                             {errors[`items.${i}.expiry_date`] && <div className="invalid-feedback d-block">{errors[`items.${i}.expiry_date`]}</div>}
                                         </td>
                                         <td>
-                                            <div className="input-group input-group-sm">
-                                                <input type="number" min={1} step="any" className={`form-control text-end${invalid(errors[`items.${i}.quantity`])}`} placeholder="Qty" value={l.quantity} onKeyDown={blockSignKeys} onChange={(e) => setLine(i, { quantity: clampInput(e.target.value, 1) })} />
-                                                {l.unit && <span className="input-group-text fs-12">{l.unit}</span>}
-                                            </div>
+                                            <input type="number" min={1} step="any" className={`form-control form-control-sm text-end${invalid(errors[`items.${i}.quantity`])}`} placeholder="Qty" value={l.quantity} onKeyDown={blockSignKeys} onChange={(e) => setLine(i, { quantity: clampInput(e.target.value, 1) })} />
+                                            {errors[`items.${i}.quantity`] && <div className="invalid-feedback d-block">{errors[`items.${i}.quantity`]}</div>}
                                         </td>
-                                        <td><input type="number" min={0} step="0.01" className={`form-control form-control-sm text-end${invalid(errors[`items.${i}.unit_cost`])}`} placeholder="0.00" value={l.unit_cost} onKeyDown={blockSignKeys} onChange={(e) => setLine(i, { unit_cost: clampInput(e.target.value) })} /></td>
+                                        <td>
+                                            <input type="number" min={0} step="0.01" className={`form-control form-control-sm text-end${invalid(errors[`items.${i}.unit_cost`])}`} placeholder="0.00" value={l.unit_cost} onKeyDown={blockSignKeys} onChange={(e) => setLine(i, { unit_cost: clampInput(e.target.value) })} />
+                                            {errors[`items.${i}.unit_cost`] && <div className="invalid-feedback d-block">{errors[`items.${i}.unit_cost`]}</div>}
+                                        </td>
                                         <td className="text-end pc-nowrap">{formatMoney(Number(l.quantity || 0) * Number(l.unit_cost || 0))}</td>
                                         <td><button type="button" className="pc-act danger" title="Remove row" aria-label="Remove row" disabled={lines.length === 1} onClick={() => setLines((ls) => ls.filter((_, k) => k !== i))}><i className="icon-trash-2" /></button></td>
                                     </tr>

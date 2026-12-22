@@ -53,6 +53,7 @@ class DoctorController extends BaseController
     public function candidates()
     {
         $users = User::role('doctor')
+            ->where('status', \App\Enums\UserStatus::ACTIVE)
             ->whereDoesntHave('doctor')
             ->orderBy('name')
             ->get(['id', 'name', 'email']);
@@ -69,6 +70,9 @@ class DoctorController extends BaseController
         $user = User::find($data['user_id']);
         if (!$user || !$user->hasRole('doctor')) {
             throw ValidationException::withMessages(['user_id' => 'Choose a user account with the doctor role.']);
+        }
+        if ($user->status !== \App\Enums\UserStatus::ACTIVE) {
+            throw ValidationException::withMessages(['user_id' => 'This user account is inactive. Activate it first.']);
         }
 
         $doctor = Doctor::create($data);

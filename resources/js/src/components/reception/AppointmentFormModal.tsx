@@ -22,7 +22,6 @@ interface AppointmentFormModalProps {
     onClose: () => void;
 }
 
-const DURATIONS = [10, 15, 20, 30, 45, 60, 90];
 const WEEKDAYS = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 const timeOf = (iso: string) => {
@@ -135,25 +134,14 @@ const AppointmentFormModal = ({ open, appointment, patient, defaultDate, onClose
                             <DoctorSelect id="ap-doctor" value={doctorId} onChange={(id) => { setDoctorId(id); setErrors((e) => ({ ...e, doctor_id: "" })); }} error={errors.doctor_id} />
                         </Field>
                         <div className="row">
-                            <div className="col-sm-5">
+                            <div className="col-sm-6">
                                 <Field label="Date" required htmlFor="ap-date">
                                     <DatePicker id="ap-date" min={localDate()} placeholder="Choose appointment date" invalid={!!errors.scheduled_at} value={date} onChange={(v) => { setDate(v); setErrors((er) => ({ ...er, scheduled_at: "" })); }} />
                                 </Field>
                             </div>
-                            <div className="col-sm-4 col-7">
+                            <div className="col-sm-6">
                                 <Field label="Time" required htmlFor="ap-time">
                                     <TimePicker id="ap-time" placeholder="Choose time" invalid={!!errors.scheduled_at} value={time} onChange={(v) => { setTime(v); setErrors((er) => ({ ...er, scheduled_at: "" })); }} />
-                                </Field>
-                            </div>
-                            <div className="col-sm-3 col-5">
-                                <Field label="Minutes" required htmlFor="ap-duration">
-                                    <select id="ap-duration" className={`form-select${invalid(errors.duration_minutes)}`} value={duration} onChange={(e) => setDuration(Number(e.target.value))}>
-                                        {DURATIONS.map((d) => (
-                                            <option key={d} value={d}>
-                                                {d}
-                                            </option>
-                                        ))}
-                                    </select>
                                 </Field>
                             </div>
                         </div>

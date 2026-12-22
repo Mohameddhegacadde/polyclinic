@@ -19,6 +19,7 @@ import { Expense, ExpenseCategory, METHOD_LABEL } from "../../types/finance";
 import { errorMessage, fieldErrors } from "../../utils/apiError";
 import { addDays, formatDate, formatMoney, localDate } from "../../utils/format";
 import { blockSignKeys, clampInput } from "../../utils/numeric";
+import SearchSelect from "../../components/ui/SearchSelect";
 
 const Expenses = () => {
     const [tab, setTab] = useState<"expenses" | "categories">("expenses");
@@ -91,7 +92,7 @@ const ExpenseList = () => {
                     <div className="row g-2 align-items-end">
                         <div className="col-xl-3 col-md-6"><label className="form-label fs-13 mb-1">Search</label><div className="input-icon input-icon-start position-relative"><span className="input-icon-addon"><i className="icon-search" /></span><input type="search" className="form-control" placeholder="Description or number" value={search} onChange={(e) => reset(setSearch)(e.target.value)} /></div></div>
                         <div className="col-xl-4 col-md-6"><label className="form-label fs-13 mb-1">Date range</label><DateRangePicker from={from} to={to} max={today} onChange={(a, b) => { reset(setFrom)(a); reset(setTo)(b); }} /></div>
-                        <div className="col-xl-2 col-md-4"><label className="form-label fs-13 mb-1">Category</label><select className="form-select" value={category} onChange={(e) => reset(setCategory)(e.target.value)}><option value="">All</option>{(cats.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.category_name}</option>)}</select></div>
+                        <div className="col-xl-2 col-md-4"><label className="form-label fs-13 mb-1">Category</label><SearchSelect className="form-select" value={category} onChange={(e) => reset(setCategory)(e.target.value)}><option value="">All</option>{(cats.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.category_name}</option>)}</SearchSelect></div>
                         <div className="col-xl-3 col-md-8 d-flex justify-content-end gap-2">
                             <button type="button" className="btn btn-icon btn-outline-light shadow" onClick={() => refetch()} disabled={isFetching} title="Refresh" aria-label="Refresh"><i className={`icon-refresh-ccw${isFetching ? " spin" : ""}`} /></button>
                             {canManage && <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}><i className="icon-circle-plus me-1" />Add Expense</button>}
@@ -133,10 +134,10 @@ const ExpenseModal = ({ target, categories, onClose, onSaved }: { target: Expens
             <form id="exp-form" onSubmit={submit} noValidate>
                 <Field label="Description" required error={errors.description}><input className={`form-control${invalid(errors.description)}`} placeholder="e.g. December rent" value={f.description} onChange={(e) => set("description", e.target.value)} autoFocus /></Field>
                 <div className="row">
-                    <Field label="Category" required error={errors.category_id} className="col-md-6 mb-3"><select className={`form-select${invalid(errors.category_id)}`} value={f.category_id} onChange={(e) => set("category_id", e.target.value ? Number(e.target.value) : "")}><option value="">Select category…</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.category_name}</option>)}</select></Field>
+                    <Field label="Category" required error={errors.category_id} className="col-md-6 mb-3"><SearchSelect className={`form-select${invalid(errors.category_id)}`} value={f.category_id} onChange={(e) => set("category_id", e.target.value ? Number(e.target.value) : "")}><option value="">Select category…</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.category_name}</option>)}</SearchSelect></Field>
                     <Field label="Date" required error={errors.expense_date} className="col-md-6 mb-3"><DatePicker max={localDate()} placeholder="Select date" invalid={!!errors.expense_date} value={f.expense_date} onChange={(v) => set("expense_date", v)} /></Field>
                     <Field label="Amount" required error={errors.amount} className="col-md-6 mb-3"><input type="number" min={0} step="0.01" className={`form-control${invalid(errors.amount)}`} placeholder="0.00" value={f.amount} onKeyDown={blockSignKeys} onChange={(e) => set("amount", clampInput(e.target.value))} /></Field>
-                    <Field label="Paid by" required error={errors.payment_method} className="col-md-6 mb-3"><select className="form-select" value={f.payment_method} onChange={(e) => set("payment_method", e.target.value)}>{Object.entries(METHOD_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
+                    <Field label="Paid by" required error={errors.payment_method} className="col-md-6 mb-3"><SearchSelect className="form-select" value={f.payment_method} onChange={(e) => set("payment_method", e.target.value)}>{Object.entries(METHOD_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</SearchSelect></Field>
                 </div>
             </form>
         </Modal>

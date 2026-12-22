@@ -11,7 +11,6 @@ export interface MedicineInput {
     brand_name?: string;
     strength?: string;
     dosage_form?: string;
-    medicine_code: string;
     barcode?: string;
     category_id?: number | null;
     unit_id: number;

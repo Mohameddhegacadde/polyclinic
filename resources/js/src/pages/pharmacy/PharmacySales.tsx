@@ -22,6 +22,7 @@ import { errorMessage, fieldErrors } from "../../utils/apiError";
 import { blockSignKeys, clampInput } from "../../utils/numeric";
 import { printSaleReceipt } from "../../utils/receipt";
 import { addDays, formatDateTime, formatMoney, formatNumber, localDate } from "../../utils/format";
+import SearchSelect from "../../components/ui/SearchSelect";
 
 const SaleBadge = ({ status }: { status: Sale["status"] }) => (status === "completed" ? <span className="badge badge-soft-success">Completed</span> : <span className="badge badge-soft-danger">Cancelled</span>);
 
@@ -96,11 +97,11 @@ const PharmacySales = () => {
                         </div>
                         <div className="col-xl-2 col-md-4">
                             <label className="form-label fs-13 mb-1">Status</label>
-                            <select className="form-select" value={status} onChange={(e) => reset(setStatus)(e.target.value)}>
+                            <SearchSelect className="form-select" value={status} onChange={(e) => reset(setStatus)(e.target.value)}>
                                 <option value="">All</option>
                                 <option value="completed">Completed</option>
                                 <option value="cancelled">Cancelled</option>
-                            </select>
+                            </SearchSelect>
                         </div>
                     </div>
                 </div>
@@ -220,7 +221,10 @@ const SaleForm = ({ open, onClose, onSaved }: { open: boolean; onClose: () => vo
                                             </div>
                                         ) : (
                                             <MedicineSearch
-                                                placeholder="Search medicine…"
+                                                size="sm"
+                                                disableOutOfStock
+                                                excludeIds={lines.map((x) => x.medicine_id).filter((x) => x > 0)}
+                                                placeholder="Select medicine…"
                                                 onPick={(m) => {
                                                     if (lines.some((x) => x.medicine_id === m.id)) return toast.error("That medicine is already on the sale.");
                                                     setPrices((p) => ({ ...p, [m.id]: Number(m.default_sale_price ?? 0) }));
@@ -248,9 +252,9 @@ const SaleForm = ({ open, onClose, onSaved }: { open: boolean; onClose: () => vo
             <p className="fs-12 text-muted mb-3">Only medicines that do not need a prescription can be sold here.</p>
             <div className="row">
                 <Field label="Payment method" className="col-md-4 mb-0">
-                    <select className="form-select" value={method} onChange={(e) => setMethod(e.target.value)}>
+                    <SearchSelect className="form-select" value={method} onChange={(e) => setMethod(e.target.value)}>
                         {Object.entries(METHOD_LABEL).filter(([k]) => k !== "insurance").map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                    </select>
+                    </SearchSelect>
                 </Field>
                 <Field label="Discount" className="col-md-4 mb-0">
                     <input type="number" min={0} step="0.01" className="form-control" placeholder="0.00" value={discount} onKeyDown={blockSignKeys} onChange={(e) => setDiscount(clampInput(e.target.value))} />

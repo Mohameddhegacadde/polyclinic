@@ -77,7 +77,7 @@ class PurchaseController extends BaseController
         if ($purchase->status !== 'draft') {
             return $this->validationErrorResponse(['purchase' => ['Only a draft purchase can be edited.']]);
         }
-        $data = $this->validated($request);
+        $data = $this->validated($request, $purchase->id);
         DB::transaction(function () use ($purchase, $data) {
             $purchase->update(['supplier_id' => $data['supplier_id']] + $this->header($data));
             $purchase->items()->delete();
@@ -139,17 +139,20 @@ class PurchaseController extends BaseController
         return $this->successResponse($purchase, 'Purchase cancelled');
     }
 
-    private function validated(Request $request): array
+    private function validated(Request $request, ?int $ignoreId = null): array
     {
-        return $request->validate([
-            'supplier_id' => 'required|integer|exists:suppliers,id',
-            'supplier_invoice_number' => 'nullable|string|max:80',
+        $data = $request->validate([
+            // Inactive suppliers and medicines cannot be used on a purchase.
+            'supplier_id' => ['required', 'integer', \Illuminate\Validation\Rule::exists('suppliers', 'id')->where('is_active', true)->whereNull('deleted_at')],
+            // One supplier invoice is entered once (cancelled purchases don't count).
+            'supplier_invoice_number' => ['nullable', 'string', 'max:80', \Illuminate\Validation\Rule::unique('purchases', 'supplier_invoice_number')
+                ->where('supplier_id', $request->input('supplier_id'))->where(fn ($q) => $q->where('status', '!=', 'cancelled'))->ignore($ignoreId)],
             'purchase_date' => 'required|date|before_or_equal:today',
             'discount_amount' => 'nullable|numeric|min:0|max:99999999',
             'tax_amount' => 'nullable|numeric|min:0|max:99999999',
             'notes' => 'nullable|string|max:1000',
             'items' => 'required|array|min:1|max:100',
-            'items.*.medicine_id' => 'required|integer|exists:medicines,id',
+            'items.*.medicine_id' => ['required', 'integer', \Illuminate\Validation\Rule::exists('medicines', 'id')->where('is_active', true)->whereNull('deleted_at')],
             'items.*.batch_number' => 'required|string|max:80',
             'items.*.manufacture_date' => 'nullable|date',
             'items.*.expiry_date' => 'required|date|after:today',
@@ -157,8 +160,31 @@ class PurchaseController extends BaseController
             'items.*.unit_cost' => 'required|numeric|min:0|max:9999999',
         ], [
             'items.required' => 'Add at least one medicine.',
+            'supplier_id.exists' => 'This supplier is inactive or no longer exists.',
+            'items.*.medicine_id.exists' => 'This medicine is inactive or no longer exists.',
             'items.*.expiry_date.after' => 'Expiry must be in the future.',
+            'supplier_invoice_number.unique' => 'This supplier invoice number is already recorded on another purchase.',
+        ], [
+            'supplier_id' => 'supplier',
+            'items.*.medicine_id' => 'medicine',
+            'items.*.batch_number' => 'batch number',
+            'items.*.manufacture_date' => 'manufacture date',
+            'items.*.expiry_date' => 'expiry date',
+            'items.*.quantity' => 'quantity',
+            'items.*.unit_cost' => 'unit cost',
         ]);
+
+        // The same medicine and batch must not be entered on two lines.
+        $seen = [];
+        foreach ($data['items'] as $i => $item) {
+            $key = $item['medicine_id'] . '|' . mb_strtolower(trim($item['batch_number']));
+            if (isset($seen[$key])) {
+                throw ValidationException::withMessages(["items.$i.batch_number" => 'This medicine and batch is already on line ' . ($seen[$key] + 1) . '.']);
+            }
+            $seen[$key] = $i;
+        }
+
+        return $data;
     }
 
     private function header(array $data): array

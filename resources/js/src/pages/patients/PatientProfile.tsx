@@ -132,7 +132,7 @@ const PatientProfile = () => {
                                     </p>
                                 </div>
                             </div>
-                            <Info icon="icon-user-round" label="Sex / Age">
+                            <Info icon="icon-user-round" label="Gender / Age">
                                 {sexLabel(p.sex)}
                                 {p.age !== null ? ` · ${p.age} years` : ""}
                             </Info>

@@ -13,8 +13,12 @@ class DiagnosisController extends BaseController
     /** Search by code or name, e.g. "J06" or "malaria". */
     public function lookup(Request $request)
     {
-        $request->validate(['q' => 'required|string|min:1|max:100']);
-        $q = trim($request->input('q'));
+        // Without `q` the whole list is returned, for dropdowns.
+        $request->validate(['q' => 'nullable|string|max:100']);
+        $q = trim((string) $request->input('q'));
+        if ($q === '') {
+            return $this->successResponse(Diagnosis::orderBy('diagnosis_name')->limit(5000)->get(['id', 'diagnosis_code', 'diagnosis_name']));
+        }
         $like = '%' . addcslashes($q, '%_\\') . '%';
 
         $diagnoses = Diagnosis::where(fn ($w) => $w->where('diagnosis_code', 'like', addcslashes($q, '%_\\') . '%')->orWhere('diagnosis_name', 'like', $like))
@@ -30,8 +34,11 @@ class DiagnosisController extends BaseController
     public function store(Request $request)
     {
         $data = $request->validate([
-            'diagnosis_code' => ['nullable', 'string', 'max:30', Rule::unique('diagnoses', 'diagnosis_code')],
+            'diagnosis_code' => ['nullable', 'string', 'max:30', Rule::unique('diagnoses', 'diagnosis_code')->whereNull('deleted_at')],
             'diagnosis_name' => ['required', 'string', 'max:180', Rule::unique('diagnoses', 'diagnosis_name')->whereNull('deleted_at')],
+        ], [
+            'diagnosis_code.unique' => 'A diagnosis with this code already exists.',
+            'diagnosis_name.unique' => 'This diagnosis is already in the list. Pick it from the dropdown.',
         ]);
 
         $diagnosis = Diagnosis::create($data);

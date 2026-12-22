@@ -89,7 +89,7 @@ class InvoiceController extends BaseController
     public function store(Request $request)
     {
         $data = $request->validate([
-            'patient_id' => 'nullable|integer|exists:patients,id',
+            'patient_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('patients', 'id')->where('is_active', true)->whereNull('deleted_at')],
             'visit_id' => 'nullable|integer|exists:patient_visits,id',
             'invoice_type' => 'required|in:visit,prescription,pharmacy_sale,other',
             'due_date' => 'nullable|date',
@@ -100,10 +100,18 @@ class InvoiceController extends BaseController
             'items.*.item_type' => 'required|in:consultation,medicine,procedure,registration,other',
             'items.*.description' => 'required|string|max:255',
             'items.*.medicine_id' => 'nullable|integer|exists:medicines,id',
-            'items.*.dispensing_id' => 'nullable|integer|exists:dispensings,id',
+            'items.*.dispensing_id' => 'nullable|integer|distinct|exists:dispensings,id',
             'items.*.quantity' => 'required|numeric|gt:0|max:9999999',
             'items.*.unit_price' => 'required|numeric|min:0|max:99999999',
         ], ['items.required' => 'Add at least one line.', 'items.*.description.required' => 'Describe this line.']);
+
+        // A dispensing is billed once: reject one already on a non-void invoice.
+        foreach ($data['items'] as $i => $item) {
+            if (! empty($item['dispensing_id']) && \App\Models\InvoiceItem::where('dispensing_id', $item['dispensing_id'])
+                ->whereIn('invoice_id', Invoice::where('status', '!=', 'void')->select('id'))->exists()) {
+                return $this->validationErrorResponse(["items.$i.dispensing_id" => ['These dispensed medicines are already billed on another invoice.']]);
+            }
+        }
 
         if (empty($data['patient_id']) && empty($data['visit_id'])) {
             $data['patient_id'] = null;

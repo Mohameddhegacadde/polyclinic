@@ -58,4 +58,4 @@ export const waitingFor = (value: string, now = Date.now()) => {
     return `${h} h${minutes % 60 ? ` ${minutes % 60} min` : ""}`;
 };
 
-export const sexLabel = (sex: string | null | undefined) => ({ male: "Male", female: "Female", other: "Other", unknown: "Unknown" } as Record<string, string>)[sex ?? ""] ?? "—";
+export const sexLabel = (sex: string | null | undefined) => ({ male: "Male", female: "Female" } as Record<string, string>)[sex ?? ""] ?? "—";

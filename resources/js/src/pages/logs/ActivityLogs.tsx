@@ -4,11 +4,13 @@ import DataTable, { Column } from "../../components/ui/DataTable";
 import Modal from "../../components/ui/Modal";
 import DateRangePicker from "../../components/ui/DateRangePicker";
 import PageHeader from "../../components/ui/PageHeader";
+import SettingsTabs from "../../components/layout/SettingsTabs";
 import Pagination from "../../components/ui/Pagination";
 import { useDebounce } from "../../hooks/useDebounce";
 import { logsApi } from "../../services/logs";
 import { IApiResponse } from "../../types";
 import { formatDateTime, localDate, titleCase } from "../../utils/format";
+import SearchSelect from "../../components/ui/SearchSelect";
 
 interface ActivityLog {
     id: number;
@@ -89,13 +91,14 @@ const ActivityLogs = () => {
         <>
             <PageHeader
                 title="Activity Logs"
-                crumbs={["Administration", "Activity Logs"]}
+                crumbs={["Settings", "Activity Logs"]}
                 actions={
                     <button type="button" className="btn btn-icon btn-outline-light shadow" onClick={() => refetch()} disabled={isFetching} title="Refresh" aria-label="Refresh">
                         <i className={`icon-refresh-ccw${isFetching ? " spin" : ""}`} />
                     </button>
                 }
             />
+            <SettingsTabs />
 
             <div className="card">
                 <div className="card-header">
@@ -111,14 +114,14 @@ const ActivityLogs = () => {
                         </div>
                         <div className="col-lg-2 col-md-6">
                             <label className="form-label fs-13 mb-1">Module</label>
-                            <select className="form-select" value={logName} onChange={(e) => resetPage(setLogName)(e.target.value)}>
+                            <SearchSelect className="form-select" value={logName} onChange={(e) => resetPage(setLogName)(e.target.value)}>
                                 <option value="">All modules</option>
                                 {logTypes.map((t) => (
                                     <option key={t} value={t}>
                                         {titleCase(t)}
                                     </option>
                                 ))}
-                            </select>
+                            </SearchSelect>
                         </div>
                         <div className="col-xl-4 col-md-6">
                             <label className="form-label fs-13 mb-1">Date range</label>

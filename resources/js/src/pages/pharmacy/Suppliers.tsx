@@ -13,6 +13,7 @@ import { usePermission } from "../../hooks/usePermission";
 import { SupplierInput, suppliersApi } from "../../services/pharmacy";
 import { Supplier } from "../../types/pharmacy";
 import { errorMessage, fieldErrors } from "../../utils/apiError";
+import SearchSelect from "../../components/ui/SearchSelect";
 
 const blank: SupplierInput = { supplier_name: "", contact_person: "", phone: "", email: "", address: "", is_active: true };
 
@@ -54,9 +55,7 @@ const Suppliers = () => {
                 </div>
             ),
         },
-        { key: "contact", header: "Contact person", render: (s) => s.contact_person || <span className="text-muted">—</span> },
         { key: "phone", header: "Phone", className: "pc-nowrap", render: (s) => s.phone || <span className="text-muted">—</span> },
-        { key: "email", header: "Email", render: (s) => s.email || <span className="text-muted">—</span> },
         { key: "po", header: "Purchases", className: "text-center", render: (s) => s.purchases_count ?? 0 },
         { key: "status", header: "Status", render: (s) => (s.is_active ? <span className="badge badge-soft-success">Active</span> : <span className="badge badge-soft-secondary">Inactive</span>) },
         {
@@ -105,11 +104,11 @@ const Suppliers = () => {
                         </div>
                         <div className="col-lg-3 col-md-5">
                             <label className="form-label fs-13 mb-1">Status</label>
-                            <select className="form-select" value={active} onChange={(e) => { setActive(e.target.value); setPage(1); }}>
+                            <SearchSelect className="form-select" value={active} onChange={(e) => { setActive(e.target.value); setPage(1); }}>
                                 <option value="">All suppliers</option>
                                 <option value="1">Active</option>
                                 <option value="0">Inactive</option>
-                            </select>
+                            </SearchSelect>
                         </div>
                     </div>
                 </div>
@@ -193,16 +192,8 @@ const SupplierModal = ({ target, onClose }: { target: Supplier | "new" | null; o
                 <Field label="Supplier name" required error={errors.supplier_name}>
                     <input className={`form-control${invalid(errors.supplier_name)}`} placeholder="e.g. MediSupply Ltd" value={form.supplier_name} onChange={(e) => set("supplier_name", e.target.value)} autoFocus />
                 </Field>
-                <div className="row">
-                    <Field label="Contact person" error={errors.contact_person} className="col-md-6 mb-3">
-                        <input className="form-control" placeholder="Name of your contact" value={form.contact_person ?? ""} onChange={(e) => set("contact_person", e.target.value)} />
-                    </Field>
-                    <Field label="Phone" error={errors.phone} className="col-md-6 mb-3">
-                        <input type="tel" className={`form-control${invalid(errors.phone)}`} placeholder="e.g. +252 61 000 0000" value={form.phone ?? ""} onChange={(e) => set("phone", e.target.value)} />
-                    </Field>
-                </div>
-                <Field label="Email" error={errors.email}>
-                    <input type="email" className={`form-control${invalid(errors.email)}`} placeholder="name@company.com" value={form.email ?? ""} onChange={(e) => set("email", e.target.value)} />
+                <Field label="Phone" error={errors.phone}>
+                    <input type="tel" className={`form-control${invalid(errors.phone)}`} placeholder="e.g. +252 61 000 0000" value={form.phone ?? ""} onChange={(e) => set("phone", e.target.value)} />
                 </Field>
                 <Field label="Address" error={errors.address}>
                     <input className="form-control" placeholder="City, street or warehouse location" value={form.address ?? ""} onChange={(e) => set("address", e.target.value)} />

@@ -77,6 +77,10 @@ class PatientHistoryController extends BaseController
         }
         $data = $request->validate($this->conditionRules());
 
+        if ($patient->conditions()->where('condition_name', $data['condition_name'])->where('condition_type', $data['condition_type'])->exists()) {
+            return $this->validationErrorResponse(['condition_name' => ['This condition is already recorded for the patient. Edit the existing entry instead.']]);
+        }
+
         $condition = $patient->conditions()->create($data + ['recorded_by' => $request->user()->id]);
         $this->logActivity("Condition recorded for {$patient->patient_number}: {$condition->condition_name}", $patient, ['attributes' => $data], 'condition_added', 'patients');
 

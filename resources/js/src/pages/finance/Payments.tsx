@@ -18,6 +18,7 @@ import { Invoice, METHOD_LABEL, Payment } from "../../types/finance";
 import { errorMessage, fieldErrors } from "../../utils/apiError";
 import { addDays, formatDateTime, formatMoney, localDate } from "../../utils/format";
 import { printPayment } from "../../utils/receipt";
+import SearchSelect from "../../components/ui/SearchSelect";
 
 const Payments = () => {
     const qc = useQueryClient();
@@ -86,8 +87,8 @@ const Payments = () => {
                     <div className="row g-2 align-items-end">
                         <div className="col-xl-3 col-md-6"><label className="form-label fs-13 mb-1">Search</label><div className="input-icon input-icon-start position-relative"><span className="input-icon-addon"><i className="icon-search" /></span><input type="search" className="form-control" placeholder="Receipt, invoice or reference" value={search} onChange={(e) => reset(setSearch)(e.target.value)} /></div></div>
                         <div className="col-xl-4 col-md-6"><label className="form-label fs-13 mb-1">Date range</label><DateRangePicker from={from} to={to} max={today} onChange={(a, b) => { reset(setFrom)(a); reset(setTo)(b); }} /></div>
-                        <div className="col-xl-2 col-md-3"><label className="form-label fs-13 mb-1">Method</label><select className="form-select" value={method} onChange={(e) => reset(setMethod)(e.target.value)}><option value="">All</option>{Object.entries(METHOD_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
-                        <div className="col-xl-2 col-md-3"><label className="form-label fs-13 mb-1">Status</label><select className="form-select" value={status} onChange={(e) => reset(setStatus)(e.target.value)}><option value="">All</option><option value="completed">Completed</option><option value="reversed">Reversed</option></select></div>
+                        <div className="col-xl-2 col-md-3"><label className="form-label fs-13 mb-1">Method</label><SearchSelect className="form-select" value={method} onChange={(e) => reset(setMethod)(e.target.value)}><option value="">All</option>{Object.entries(METHOD_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</SearchSelect></div>
+                        <div className="col-xl-2 col-md-3"><label className="form-label fs-13 mb-1">Status</label><SearchSelect className="form-select" value={status} onChange={(e) => reset(setStatus)(e.target.value)}><option value="">All</option><option value="completed">Completed</option><option value="reversed">Reversed</option></SearchSelect></div>
                     </div>
                 </div>
                 <div className="card-body p-0">

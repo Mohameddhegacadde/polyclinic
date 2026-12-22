@@ -1031,3 +1031,36 @@ body.mini-sidebar .sidebar .sidebar-menu > ul > li.menu-title:first-child {
 .pc-role-ico { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: #e6f6f4; color: #12898c; font-size: 18px; }
 
 .pc-pick:hover { background: #e6f6f4 !important; }
+
+/* Settings tab bar: wraps on small screens */
+.pc-tabs-wrap { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; }
+.pc-tabs-wrap .pc-tab { text-decoration: none; }
+.pc-avatar-img { object-fit: cover; }
+
+/* SearchSelect: dropdown with a search box (replaces native selects) */
+.pc-ss-toggle { display: block; width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; line-height: 1.5; }
+.pc-ss-toggle:disabled { cursor: not-allowed; background-color: #f4f6f7; opacity: .75; }
+.pc-ss-toggle > span { display: block; overflow: hidden; text-overflow: ellipsis; }
+.pc-ss-placeholder { color: #8a979d; }
+.pc-popover.pc-ss-panel { padding: 6px; border-radius: 10px; }
+.pc-ss-search { position: relative; margin-bottom: 4px; }
+.pc-ss-search i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #8a979d; font-size: 14px; }
+.pc-ss-search input { width: 100%; border: 1px solid #e3ecec; border-radius: 8px; padding: 7px 10px 7px 32px; font-size: 13.5px; outline: none; }
+.pc-ss-search input:focus { border-color: #12898c; box-shadow: 0 0 0 3px rgba(18, 137, 140, .12); }
+.pc-ss-list { max-height: 260px; overflow-y: auto; }
+.pc-ss-option { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 7px 10px; border-radius: 7px; font-size: 13.5px; color: #1f2d33; white-space: normal; }
+.pc-ss-option.active { background: #eef7f6; }
+.pc-ss-option.selected { color: #0d6b70; font-weight: 600; }
+.pc-ss-option.is-empty { color: #7a8b92; }
+.pc-ss-option:disabled { color: #b5c0c4; cursor: not-allowed; background: transparent; }
+.pc-ss-empty { padding: 10px; font-size: 13px; color: #7a8b92; text-align: center; }
+.pc-act.warning:hover { background: #fff4e5; color: #c2620a; }
+.pc-act.success:hover { background: #e8f7ee; color: #198754; }
+
+/* Doctor working-hours rows: fill the modal width */
+.pc-hours-row { display: grid; grid-template-columns: minmax(120px, 1.3fr) minmax(0, 1fr) auto minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; }
+.pc-hours-time, .pc-hours-time .pc-picker { width: 100%; }
+@media (max-width: 575.98px) {
+    .pc-hours-row { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; }
+    .pc-hours-row > :first-child { grid-column: 1 / -1; }
+}

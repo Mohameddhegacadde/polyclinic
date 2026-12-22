@@ -4,7 +4,7 @@ export interface RowAction {
     label: string;
     icon: string;
     onClick: () => void;
-    tone?: "edit" | "danger";
+    tone?: "edit" | "danger" | "warning" | "success";
     hidden?: boolean;
     disabled?: boolean;
 }

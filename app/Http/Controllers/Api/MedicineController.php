@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Models\Medicine;
 use App\Models\MedicineCategory;
 use App\Models\MedicineUnit;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 
@@ -15,15 +17,18 @@ class MedicineController extends BaseController
     /** Active medicines for the prescribing picker, with current (non-expired) stock. */
     public function lookup(Request $request)
     {
-        $request->validate(['q' => 'required|string|min:1|max:100']);
-        $like = '%' . addcslashes(trim($request->input('q')), '%_\\') . '%';
+        // Without `q` the whole active list is returned, for dropdowns.
+        $request->validate(['q' => 'nullable|string|max:100']);
+        $q = trim((string) $request->input('q'));
+        $like = '%' . addcslashes($q, '%_\\') . '%';
 
         $medicines = Medicine::withAvailableStock()
             ->with('unit:id,unit_name,abbreviation')
             ->where('is_active', true)
-            ->where(fn ($w) => $w->where('generic_name', 'like', $like)->orWhere('brand_name', 'like', $like)->orWhere('medicine_code', 'like', $like))
+            ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w->where('generic_name', 'like', $like)->orWhere('brand_name', 'like', $like)->orWhere('medicine_code', 'like', $like)))
             ->orderBy('generic_name')
-            ->limit(15)
+            ->orderBy('strength')
+            ->limit($q !== '' ? 15 : 2000)
             ->get(['id', 'unit_id', 'medicine_code', 'generic_name', 'brand_name', 'strength', 'dosage_form', 'default_sale_price', 'is_prescription_required']);
 
         return $this->successResponse($medicines);
@@ -65,7 +70,13 @@ class MedicineController extends BaseController
 
     public function store(Request $request)
     {
-        $medicine = Medicine::create($this->validated($request));
+        // The code is generated, not typed: MED-00001, MED-00002, ... from the row id.
+        $medicine = DB::transaction(function () use ($request) {
+            $medicine = Medicine::create($this->validated($request) + ['medicine_code' => 'tmp-' . Str::uuid()]);
+            $medicine->update(['medicine_code' => 'MED-' . str_pad((string) $medicine->id, 5, '0', STR_PAD_LEFT)]);
+
+            return $medicine;
+        });
         $this->logActivity("Medicine {$medicine->generic_name} created", $medicine, [], 'created', 'medicines');
 
         return $this->createdResponse($medicine->load(['category:id,category_name', 'unit:id,unit_name,abbreviation']));
@@ -104,11 +115,16 @@ class MedicineController extends BaseController
     private function validated(Request $request, ?Medicine $medicine = null): array
     {
         return $request->validate([
-            'generic_name' => 'required|string|max:160',
+            // Same generic name + strength + form + brand = the same medicine.
+            'generic_name' => ['required', 'string', 'max:160', Rule::unique('medicines', 'generic_name')
+                ->where('strength', $request->input('strength'))
+                ->where('dosage_form', $request->input('dosage_form'))
+                ->where('brand_name', $request->input('brand_name'))
+                ->whereNull('deleted_at')
+                ->ignore($medicine?->id)],
             'brand_name' => 'nullable|string|max:160',
             'strength' => 'nullable|string|max:80',
-            'dosage_form' => 'nullable|string|max:60',
-            'medicine_code' => ['required', 'string', 'max:50', Rule::unique('medicines', 'medicine_code')->ignore($medicine?->id)],
+            'dosage_form' => ['nullable', Rule::enum(\App\Enums\DosageForm::class)],
             'barcode' => ['nullable', 'string', 'max:80', Rule::unique('medicines', 'barcode')->ignore($medicine?->id)],
             'category_id' => 'nullable|integer|exists:medicine_categories,id',
             'unit_id' => 'required|integer|exists:medicine_units,id',
@@ -116,6 +132,8 @@ class MedicineController extends BaseController
             'default_sale_price' => 'required|numeric|min:0|max:9999999',
             'is_prescription_required' => 'boolean',
             'is_active' => 'boolean',
+        ], [
+            'generic_name.unique' => 'This medicine already exists with the same strength, form and brand.',
         ]);
     }
 
